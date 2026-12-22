@@ -1,0 +1,13 @@
+{
+  "name": "jjall-developer-package",
+  "version": "53.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node scripts/test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

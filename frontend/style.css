@@ -296,3 +296,11 @@ input, select, textarea { border-color: #e7d5cb; }
 .order-success-content p{font-size:16px;line-height:1.7}
 #orderSuccessNumber{font-size:14px;overflow-wrap:anywhere}
 .order-success-content button{width:100%;min-height:46px}
+
+.price-stack { display:flex; flex-direction:column; gap:3px; line-height:1.35; font-variant-numeric:tabular-nums; }
+.price-before { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:14px; color:#706159; font-weight:500; }
+.price-before del { text-decoration-thickness:1.5px; }
+.sale-tag { color:#9b3208; background:#ffeadb; padding:2px 7px; border-radius:6px; font-size:12px; font-weight:700; white-space:nowrap; }
+.price-stack .money { color:#ad3709; }
+.cart-dialog-product .price-stack { margin-top:6px; }
+#cartSubtotal .price-stack { align-items:flex-end; }

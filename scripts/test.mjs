@@ -38,6 +38,13 @@ assert.match(renderDiscount(1000,5),/ก่อนลด ฿1,000.*ส่วน�
 assert.match(renderDiscount(310.5,5),/฿294.97/);
 assert.match(renderDiscount(0,5,true),/รอชั่งเชือก/);
 assert.equal(renderDiscount(1000,0),'฿1,000');
+const renderPrices=runInNewContext(storefront+`
+ (pct,prices)=>{webDiscountPct=pct;return priceDisplay(prices,'กก.')}
+`,{window:{addEventListener(){}},location:{pathname:'/'}});
+assert.match(renderPrices(5,[170]),/<del[^>]*>฿170<\/del>.*ลด 5%.*฿161\.50.*กก./);
+assert.match(renderPrices(5,[170,150]),/฿150.*฿170.*฿142.5.*฿161.5/);
+assert.match(renderPrices(5,[76.5]),/฿72.67/);
+assert.doesNotMatch(renderPrices(0,[170]),/<del|ลด 0%/);
 const searchUI=runInNewContext(storefront+`
  products=data;
  (term,category)=>{search=term;cat=category;return {html:productCards(),active:activeCategory()}}

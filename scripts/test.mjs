@@ -24,14 +24,34 @@ const outsider={'oai-authenticated-user-id':'other-id','oai-authenticated-user-e
 const request=(path,headers={},body)=>worker.fetch(new Request('https://jjall.co'+path,{headers:{...headers,...(body===undefined?{}:{origin:'https://jjall.co','content-type':'application/json'})},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})}),env);
 const check=async(path,headers,body,status)=>{const r=await request(path,headers,body);assert.equal(r.status,status,path+' '+await r.clone().text());return r};
 const catalogue=(await (await request('/api/products')).json()).products;
-assert.equal(catalogue.length,191);
-assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,93);
-assert.equal(new Set(catalogue.map(p=>p.id)).size,191);
+assert.equal(catalogue.length,276);
+assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,142);
+assert.equal(new Set(catalogue.map(p=>p.id)).size,276);
 assert(catalogue.every(p=>p.price>0&&p.img));
-assert.equal(catalogue.filter(p=>p.kg===null).length,183);
+assert.equal(catalogue.filter(p=>p.kg===null).length,252);
 const dec2026Prices={"SH-27520182517":120,"SH-28620186989-1":145,"SH-28620186989-2":145,"SH-29570187206-1":100,"SH-29570187206-2":120,"SH-25239272292":135,"SH-26620186911-1":110,"SH-26620186911-2":130,"SH-27820191550":160,"SH-29670182755-1":160,"SH-29670182755-2":160,"SH-27620178082":115,"SH-27474936764":140,"SH-26420182692":150,"SH-27420178670-1":140,"SH-27420178670-2":150,"SH-29220178583-1":170,"SH-29323960202":100,"SH-29573955619":100,"SH-24089280219":18,"SH-29620182888":80,"SH-29909741559-2":300,"SH-29909741559-1":340,"SH-27270190888-2":310,"SH-27270190888-1":350,"SH-27470182136-2":320,"SH-27470182136-1":360,"SH-24189277129-2":350,"SH-24189277129-1":390,"SH-27820186141-2":400,"SH-27820186141-1":440,"CAT-ZIGA-1IN-8P7":450,"CAT-ZIGA-1IN-10P75":540,"CAT-ZIGA-1IN-11P8":570,"CAT-ZIGA-1IN-12P5":600,"CAT-ZIGA-1IN-14P3":680,"CAT-3A-HUB-6":75,"CAT-3A-HUB-8":85,"CAT-3A-BUSH-BLACK":15,"CAT-3A-BUSH-WHITE":18,"CAT-3A-BA-INSERT":30,"CAT-3A-BA-LOCK4":10};
 for(const [id,price] of Object.entries(dec2026Prices))assert.equal(catalogue.find(p=>p.id===id)?.price,price,id);
-assert.equal(catalogue.find(p=>p.id==='SH-29220178583-2').price,278); // Catalogue price pending clarification.
+// JAJA, December 2026. The two 80 cm stainless frames have different wire sizes.
+const revisedPrices={
+  '29220178583-2':185,'26670177780':750,'40112232641':130,'43512232309':170,
+  '27070187358':55,'28670183075':240,'28970183044':180,'41762232127':200,
+  '28580397440':150,'27430387874':150,'26670179083':800,'25739264018':1800,
+  '28030388454':120,'26430401820':240,'29080389317':350,'29780491712':145,
+  '28880497688':160,'28380500078':145,'28330497296':145,'25692986364':280,
+  '26180501373':300,'27530488005':450,'27339346578':2180,'43910990881':3450,'41860991050':3700
+};
+for(const [id,price] of Object.entries(revisedPrices))assert.equal(catalogue.find(p=>p.id==='SH-'+id)?.price,price,id);
+const byGroup=group=>catalogue.filter(p=>p.group===group);
+const rope=byGroup('CAT-FIBER-ROPE');
+assert.deepEqual(rope.map(p=>parseInt(p.variant)),[5,6,7,8,9,10,12,14,16,18,20,22,24,26]);
+for(const p of [...rope,...byGroup('SH-28580397440'),...byGroup('SH-27430387874')]){
+  assert.deepEqual([p.price,p.unit,p.kg],[150,'กก.',1],p.id);
+}
+assert.equal(catalogue.filter(p=>p.name.includes('LQS1503-38')).length,1);
+assert.deepEqual(byGroup('CAT-BIRD-NET').map(p=>p.price),[17500,19500,25500]);
+assert.deepEqual(byGroup('CAT-HITACHI-3HP').map(p=>[p.variant,p.price]),[['1400 RPM',5000],['1430 RPM',5500]]);
+assert.deepEqual(byGroup('CAT-HASCON-FEEDER').map(p=>[p.variant,p.price]),[['220V',16900],['380V',16900]]);
+assert.deepEqual(catalogue.filter(p=>p.id.startsWith('CAT-NORVAX-')).map(p=>p.price),[7000,8000,11000,15000,6900,8500,14000]);
 assert.deepEqual(catalogue.filter(p=>p.group==='CAT-ZIGA-1IN').map(p=>p.kg),[8.7,10.75,11.8,12.5,14.3]);
 assert(catalogue.filter(p=>p.group==='CAT-ZIGA-1IN').every(p=>p.unit==='เส้น'));
 assert.equal(catalogue.find(p=>p.id==='CAT-3A-BA-LOCK4').unit,'ชุด (4 ตัว)');
@@ -256,7 +276,7 @@ assert.deepEqual(importedSaved.items.map(p=>[p.unit,p.price,p.qty,p.kg]),[['ถ�
 assert.equal(importedSaved.weight,25);
 await check('/api/order-update',owner,{id:importedOrder.id,status:'confirmed'},200);
 assert.deepEqual(inventorySnapshot(),initialInventory);
-console.log('PASS: 93 catalog cards, 191 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
+console.log('PASS: 142 catalog cards, 276 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
 const religiousSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const religiousOrder=await (await check('/api/orders',religiousSession,{...guestOrderBody,ship_phone:'0800000098',items:[{id:lantern.find(p=>p.price===50).id,qty:2,price:1},{id:lantern.find(p=>p.price===150).id,qty:3,price:1}],request_key:'44444444-aaaa-bbbb-cccc-999999999999'},201)).json();
 assert.equal(religiousOrder.total,550);
@@ -266,6 +286,16 @@ await check('/api/order-update',owner,{id:religiousOrder.id,status:'confirmed'},
 assert.deepEqual(inventorySnapshot(),initialInventory);
 console.log('PASS: religious catalog color and pack variants, canonical prices, unknown weights, stock-free confirmation');
 
+
+// Server prices override stale cart values and weight is calculated per kg for rope.
+const catalogOrder=await (await check('/api/orders',importedSession,{...guestOrderBody,items:[
+  {id:'SH-28580397440',qty:2,price:788},{id:'CAT-FIBER-ROPE-14',qty:3,price:1},
+  {id:'CAT-BIRD-NET-100',qty:1,price:1},{id:'SH-26180501373',qty:1,price:450}
+],request_key:'33333333-aaaa-bbbb-cccc-999999999998'},201)).json();
+assert.equal(catalogOrder.total,26550);
+const storedCatalogOrder=(await (await request('/api/orders',owner)).json()).orders.find(o=>o.id===catalogOrder.id);
+assert.deepEqual(storedCatalogOrder.items.map(p=>[p.unit,p.price]),[['กก.',150],['กก.',150],['ผืน',25500],['อัน',300]]);
+assert.equal(storedCatalogOrder.weight,5);
 
 // Zero and missing stock must not block a confirmation; separate pond lines remain intact.
 await check('/api/order-update',owner,{id:splitOrder.id,status:'confirmed'},200);

@@ -39,7 +39,7 @@ const PRODUCTS=[
 {"id":"SH-25489264115-3","group":"SH-25489264115","title":"แหวนรัดท่อ Flex ตัวหนอน 4/5/6/8 นิ้ว","name":"แหวนรัดท่อ Flex ตัวหนอน 4/5/6/8 นิ้ว — ขนาด: 6 นิ้ว","variant":"ขนาด: 6 นิ้ว","cat":"ท่อและสายยาง","price":255.0,"kg":null,"unit":"หน่วย","desc":"แหวนรัดท่อ Flex ตัวหนอน 4 นิ้ว","detail":"แหวนรัดท่อ Flex ตัวหนอน 4 นิ้ว\nแหวนรัดท่อ Flex ตัวหนอน 5 นิ้ว\nแหวนรัดท่อ Flex ตัวหนอน 6 นิ้ว\nแหวนรัดท่อ Flex ตัวหนอน 8 นิ้ว","cover":"s1fc7183a345d4cdd","img":"s03002cf411150438"},
 {"id":"SH-25489264115-4","group":"SH-25489264115","title":"แหวนรัดท่อ Flex ตัวหนอน 4/5/6/8 นิ้ว","name":"แหวนรัดท่อ Flex ตัวหนอน 4/5/6/8 นิ้ว — ขนาด: 8 นิ้ว","variant":"ขนาด: 8 นิ้ว","cat":"ท่อและสายยาง","price":300.0,"kg":null,"unit":"หน่วย","desc":"แหวนรัดท่อ Flex ตัวหนอน 4 นิ้ว","detail":"แหวนรัดท่อ Flex ตัวหนอน 4 นิ้ว\nแหวนรัดท่อ Flex ตัวหนอน 5 นิ้ว\nแหวนรัดท่อ Flex ตัวหนอน 6 นิ้ว\nแหวนรัดท่อ Flex ตัวหนอน 8 นิ้ว","cover":"s1fc7183a345d4cdd","img":"s29f943ccb31b5a6e"},
 {"id":"SH-54653424674","group":"SH-54653424674","title":"มูเล่ย์ เหล็กชุบสี ร่อง B ขนาด 3 นิ้ว รู 28 มิล","name":"มูเล่ย์ เหล็กชุบสี ร่อง B ขนาด 3 นิ้ว รู 28 มิล","variant":"","cat":"อะไหล่และข้อต่อ","price":280.0,"kg":null,"unit":"หน่วย","desc":"🔩 มูเล่ย์เหล็กชุบสี ร่อง B ขนาด 3 นิ้ว รู 28 มม.","detail":"🔩 มูเล่ย์เหล็กชุบสี ร่อง B ขนาด 3 นิ้ว รู 28 มม.\n📌 รายละเอียดสินค้า\nมูเล่ย์เหล็กชุบสีคุณภาพ แข็งแรง ทนทาน เหมาะสำหรับใช้งานกับเครื่องจักรกลและเครื่องยนต์หลากหลายประเภท\nร่องสายพานมาตรฐาน ชนิด B ช่วยส่งกำลังได้ดี ลดการลื่น ใช้งานได้ยาวนาน เหมาะทั้งงานเกษตรและงานอุตสาหกรรม\nประเภทสินค้า : มูเล่ย์เหล็กชุบสี\nร่องสายพาน : ร่อง B\nขนาดเส้นผ่านศูนย์กลาง : 3 นิ้ว\nขนาดรูเพลา : 28 มิลลิเมตร\nวัสดุ : เหล็กชุบสี ป้องกันสนิม\n⚙️ ใช้งานได้กับ\nปั๊มพ่นยาสามสูบ\nรถไถ (คูโบต้า / ยันม่า)\nมอเตอร์ไฟฟ้า\nปั๊มน้ำ\nเครื่องปั่นไฟ / ไดนาโม\nปั๊มลม\nเครื่องจักรและเครื่องยนต์อื่น ๆ","cover":"s24540ef541cac6e8","img":"s24540ef541cac6e8"},
-{"id":"SH-27430387874","group":"SH-27430387874","title":"เชือกเหลือง ตราไก่ 5 มม.","name":"เชือกเหลือง ตราไก่ 5 มม.","variant":"","cat":"อุปกรณ์ฟาร์ม","price":150,"kg":1,"unit":"กก.","desc":"ม้วนละประมาณ 400 เมตร · ขายเป็นกิโลกรัม ราคาทั้งม้วนขึ้นอยู่กับน้ำหนักจริง","detail":"ม้วนละประมาณ 400 เมตร · ขายเป็นกิโลกรัม ราคาทั้งม้วนขึ้นอยู่กับน้ำหนักจริง","cover":"sd5d500b4063e71e4","img":"sd5d500b4063e71e4"},
+{"id":"SH-27430387874","group":"SH-27430387874","title":"เชือกเหลือง ตราไก่ 5 มม.","name":"เชือกเหลือง ตราไก่ 5 มม.","variant":"","cat":"อุปกรณ์ฟาร์ม","price":150,"kg":1,"unit":"กก.","desc":"ม้วนละประมาณ 400 เมตร · ขายเป็นกิโลกรัมเท่านั้น","detail":"ม้วนละประมาณ 400 เมตร · ขายเป็นกิโลกรัมเท่านั้น","cover":"sd5d500b4063e71e4","img":"sd5d500b4063e71e4"},
 {"id":"SH-26091377038","group":"SH-26091377038","title":"ฝาครอบมอเตอร์ เครื่องตีน้ำ 4 ใบพัด KSP","name":"ฝาครอบมอเตอร์ เครื่องตีน้ำ 4 ใบพัด KSP","variant":"","cat":"เครื่องตีน้ำและทุ่น","price":500.0,"kg":null,"unit":"หน่วย","desc":"","detail":"ฝาครอบมอเตอร์ เครื่องตีน้ำ  4 ใบพัด KSP","cover":"s0db53e25f2eb4c17","img":"s0db53e25f2eb4c17"},
 {"id":"SH-26180501373","group":"SH-26180501373","title":"ยอกลม สแตนเลส 304 (1-1/2 หุน) ขนาดใหญ่ 80 ซม. ลึก 10 ซม. ใช้ผ้ามุ้งฟ้า ความละเอียด 20 ตา (ตราไก่)","name":"ยอกลม สแตนเลส 304 (1-1/2 หุน) ขนาดใหญ่ 80 ซม. ลึก 10 ซม. ใช้ผ้ามุ้งฟ้า ความละเอียด 20 ตา (ตราไก่)","variant":"","cat":"ยอ สวิง และวัสดุกรอง","price":300,"kg":null,"unit":"อัน","desc":"✅ วัสดุคุณภาพสูง: โครงทำจาก สแตนเลส 304 แข็งแรง ทนทาน ไม่เป็นสนิม ใช้งานได้ยาวนาน","detail":"ยอกลม สแตนเลส 304 (1-1/2 หุน) ขนาดใหญ่ 80 ซม. ลึก 10 ซม. ใช้ผ้ามุ้งฟ้า ความละเอียด 20 ตา (ตราไก่)\n🔹 คุณสมบัติเด่น:\n✅ วัสดุคุณภาพสูง: โครงทำจาก สแตนเลส 304 แข็งแรง ทนทาน ไม่เป็นสนิม ใช้งานได้ยาวนาน\n✅ ขนาดใหญ่พิเศษ: เส้นผ่านศูนย์กลาง 80 ซม. ลึก 10 ซม. รองรับการใช้งานปริมาณมาก\n✅ ผ้ามุ้งฟ้า 20 ตา (ตราไก่): ตาถี่ เหมาะสำหรับกรองและแยกขนาดลูกกุ้ง ลูกปลา และสัตว์น้ำขนาดเล็ก\n✅ ใช้งานสะดวก: น้ำหนักเบา เคลื่อนย้ายง่าย ไม่เป็นภาระต่อการทำงาน\n✅ เหมาะกับฟาร์มกุ้ง-ปลาทุกประเภท: ใช้แยกสัตว์น้ำในบ่อเพาะฟัก งานอนุบาลลูกกุ้ง-ลูกปลา และอื่น ๆ\n🔹 การใช้งาน:\n✅ ใช้สำหรับแยกขนาดลูกกุ้ง ลูกปลา หรือสัตว์น้ำขนาดเล็กในบ่อเลี้ยง\n✅ เหมาะสำหรับฟาร์มกุ้ง ฟาร์มปลา หรือศูนย์เพาะพันธุ์สัตว์น้ำ\n✅ สามารถใช้ในงานคัดแยกสิ่งแปลกปลอม หรือวัตถุอื่น ๆ ในน้ำ","cover":"s05508bae88f161e0","img":"s05508bae88f161e0"},
 {"id":"SH-28620186989-1","group":"SH-28620186989","title":"ใบพัด 6 แฉก รุ่นถอดได้ บู๊ซไนล่อน แบบแหลม/แบบแบน ตรากุ้ง 3A พร้อมน็อต สำหรับสวมเหล็กประปาขนาด 1 นิ้ว","name":"ใบพัด 6 แฉก รุ่นถอดได้ บู๊ซไนล่อน แบบแหลม/แบบแบน ตรากุ้ง 3A พร้อมน็อต สำหรับสวมเหล็กประปาขนาด 1 นิ้ว — ใบพัด: แหลม","variant":"ใบพัด: แหลม","cat":"เครื่องตีน้ำและทุ่น","price":145,"kg":null,"unit":"หน่วย","desc":"ใบพัดตีน้ำ แหลม 6 แฉก รุ่นถอดได้ บู๊ซไนล่อน ตรากุ้ง 3A พร้อมน็อต สำหรับสวมเหล็กประปาขนาด 1 นิ้ว","detail":"ใบพัดตีน้ำ แหลม 6 แฉก รุ่นถอดได้ บู๊ซไนล่อน ตรากุ้ง 3A พร้อมน็อต สำหรับสวมเหล็กประปาขนาด 1 นิ้ว\nความยาวเส้นผ่านศูนย์กลาง 75 ซม.\nความกว้างใบ 3.5 ซม.\nความยาวแขน/แฉก 30 ซม.\nน้ำหนัก 1.3 กิโลกรัม\nใบพัดตีน้ำ ตีนเป็ด 6 แฉก รุ่นถอดได้ บู๊ซไนล่อน ตรากุ้ง 3A พร้อมน็อต สำหรับสวมเหล็กประปาขนาด 1 นิ้ว\nความยาวเส้นผ่านศูนย์กลาง 66 ซม.\nความกว้างใบ 9 ซม.\nความยาวแขน/แฉก 28 ซม.\nน้ำหนัก 1.4 กิโลกรัม","cover":"s13870ad6f6a2a562","img":"sfcabf844ff0e9ce1"},
@@ -76,7 +76,7 @@ const PRODUCTS=[
 {"id":"SH-27270190888-1","group":"SH-27270190888","title":"ทุ่นพลาสติก 6½ นิ้ว ตรากุ้ง 3A (ไม่มีร่องคาดทุ่น)","name":"ทุ่นพลาสติก 6½ นิ้ว ตรากุ้ง 3A (ไม่มีร่องคาดทุ่น) — ครบชุด","variant":"ครบชุด","cat":"เครื่องตีน้ำและทุ่น","price":350,"kg":null,"unit":"ชุด","desc":"ขนาดกว้าง 33 ซม. ยาว 125 ซม. · ครบชุดพร้อมบ่า 2 ขา และตัวล็อค","detail":"ขนาดกว้าง 33 ซม. ยาว 125 ซม. · ครบชุดพร้อมบ่า 2 ขา และตัวล็อค","cover":"sa86254c50605f096","img":"s3846b84335559c92"},
 {"id":"SH-27270190888-2","group":"SH-27270190888","title":"ทุ่นพลาสติก 6½ นิ้ว ตรากุ้ง 3A (ไม่มีร่องคาดทุ่น)","name":"ทุ่นพลาสติก 6½ นิ้ว ตรากุ้ง 3A (ไม่มีร่องคาดทุ่น) — ทุ่นอย่างเดียว","variant":"ทุ่นอย่างเดียว","cat":"เครื่องตีน้ำและทุ่น","price":310,"kg":null,"unit":"ตัว","desc":"ขนาดกว้าง 33 ซม. ยาว 125 ซม. · ทุ่นเปล่า ไม่รวมบ่าและตัวล็อค","detail":"ขนาดกว้าง 33 ซม. ยาว 125 ซม. · ทุ่นเปล่า ไม่รวมบ่าและตัวล็อค","cover":"sa86254c50605f096","img":"sc0443e2f1e6d97e1"},
 {"id":"SH-27520182517","group":"SH-27520182517","title":"ใบพัดแบน 6 แฉกรุ่น 2 บู๊ซไนล่อน ตรากุ้ง 3A สำหรับสวมเหล็กประปาขนาด 1 นิ้ว (แถมน๊อตสแตนเลส 1 ตัว)","name":"ใบพัดแบน 6 แฉกรุ่น 2 บู๊ซไนล่อน ตรากุ้ง 3A สำหรับสวมเหล็กประปาขนาด 1 นิ้ว (แถมน๊อตสแตนเลส 1 ตัว)","variant":"","cat":"เครื่องตีน้ำและทุ่น","price":120,"kg":null,"unit":"หน่วย","desc":"ใบพัดตีน้ำแบน 6 แฉกรุ่น 2 บู๊ซไนล่อน พร้อมน็อต สำหรับสวมเหล็กประปาขนาด 1 นิ้ว","detail":"ใบพัดตีน้ำแบน 6 แฉกรุ่น 2 บู๊ซไนล่อน พร้อมน็อต สำหรับสวมเหล็กประปาขนาด 1 นิ้ว\nความยาวเส้นผ่านศูนย์กลาง 66 ซม.\nความกว้างใบ 8 ซม.\nความยาวแขน/แฉก 26 ซม.\nน้ำหนัก 1.1 กิโลกรัม","cover":"s04745c2a8e2fc9f0","img":"s04745c2a8e2fc9f0"},
-{"id":"SH-28580397440","group":"SH-28580397440","title":"เชือกเหลือง ตราไก่ 4 มม.","name":"เชือกเหลือง ตราไก่ 4 มม.","variant":"","cat":"อุปกรณ์ฟาร์ม","price":150,"kg":1,"unit":"กก.","desc":"ม้วนละประมาณ 350 เมตร · ขายเป็นกิโลกรัม ราคาทั้งม้วนขึ้นอยู่กับน้ำหนักจริง","detail":"ม้วนละประมาณ 350 เมตร · ขายเป็นกิโลกรัม ราคาทั้งม้วนขึ้นอยู่กับน้ำหนักจริง","cover":"s581cc2d42c2b97e5","img":"s581cc2d42c2b97e5"},
+{"id":"SH-28580397440","group":"SH-28580397440","title":"เชือกเหลือง ตราไก่ 4 มม.","name":"เชือกเหลือง ตราไก่ 4 มม.","variant":"","cat":"อุปกรณ์ฟาร์ม","price":150,"kg":1,"unit":"กก.","desc":"ม้วนละประมาณ 350 เมตร · ขายเป็นกิโลกรัมเท่านั้น","detail":"ม้วนละประมาณ 350 เมตร · ขายเป็นกิโลกรัมเท่านั้น","cover":"s581cc2d42c2b97e5","img":"s581cc2d42c2b97e5"},
 {"id":"SH-26670177780","group":"SH-26670177780","title":"ทุ่นเขียว ไม่เจาะรู KSP","name":"ทุ่นเขียว ไม่เจาะรู KSP","variant":"","cat":"เครื่องตีน้ำและทุ่น","price":750,"kg":null,"unit":"ตัว","desc":"ทุ่นเขียวไม่เจาะรู กว้าง 31 ซม. ยาว 172 ซม. สูง 8 นิ้ว","detail":"ทุ่นเขียวไม่เจาะรู กว้าง 31 ซม. ยาว 172 ซม. สูง 8 นิ้ว","cover":"s01a1c271bd7b49cc","img":"s01a1c271bd7b49cc"},
 {"id":"SH-29323960202","group":"SH-29323960202","title":"ใบพัด 6 แฉก ล้อแม็ก ตราธนูไท บู๊ซไนล่อน 1-1/4 นิ้ว","name":"ใบพัด 6 แฉก ล้อแม็ก ตราธนูไท บู๊ซไนล่อน 1-1/4 นิ้ว","variant":"","cat":"เครื่องตีน้ำและทุ่น","price":100,"kg":null,"unit":"ตัว","desc":"ใบพัด 6 แฉก ล้อแม็ก ตราธนูไท บู๊ซไนล่อน 1-1/4 นิ้ว พร้อมน็อต 1 ตัว","detail":"ใบพัด 6 แฉก ล้อแม็ก ตราธนูไท บู๊ซไนล่อน 1-1/4 นิ้ว พร้อมน็อต 1 ตัว","cover":"s4f5f725486725fe4","img":"s4f5f725486725fe4"},
 {"id":"SH-29259742176","group":"SH-29259742176","title":"ท่อ PE อ็อกซิเจน แถบชมพู ขนาด 16 มิล (OD25mm.* ID16mm.) KSP อุปกรณ์บ่อปลา บ่อกุ้ง เติมอากาศ","name":"ท่อ PE อ็อกซิเจน แถบชมพู ขนาด 16 มิล (OD25mm.* ID16mm.) KSP อุปกรณ์บ่อปลา บ่อกุ้ง เติมอากาศ","variant":"","cat":"ท่อและสายยาง","price":5250.0,"kg":null,"unit":"หน่วย","desc":"ท่อเติมอากาศแบบท่อนาโนที่มีรูพรุนขนาดเล็ก","detail":"ท่อ PE อ็อกซิเจน แถบชมพู ขนาด 16 มิล (OD25mm.* ID16mm.) KSP อุปกรณ์บ่อปลา บ่อกุ้ง เติมอากาศ\n\nท่อเติมอากาศแบบท่อนาโนที่มีรูพรุนขนาดเล็ก\nสำหรับบ่อปลา บ่อกุ้ง ออกแบบมาเป็นพิเศษ ไม่อุดตัน\n\nการใช้งานยาวนาว วัสดุคุณภาพ เกรด \n\n#ท่อออกซิเจน #อ๊อกริงค์ #อ๊อกบาร์ #อุกรณ์บ่อปลา","cover":"sf782a7d9e793d84c","img":"sf782a7d9e793d84c"},
@@ -303,6 +303,14 @@ const PRODUCTS=[
 {"id": "8450020270501", "group": "8450020270501", "title": "ปุ๋ยสูตร 15-15-15 ตราช้างชูดอกบัว 50 กก.", "name": "ปุ๋ยสูตร 15-15-15 ตราช้างชูดอกบัว 50 กก.", "variant": "", "cat": "ปุ๋ยช้างชูดอกบัว", "price": 1195, "kg": 50, "unit": "กระสอบ", "desc": "น้ำหนักสุทธิ 50 กก. ต่อกระสอบ · ภาพแสดงตัวอย่างเม็ดปุ๋ย", "img": "lotus-8450020270501"},
 {"id": "8450020390506", "group": "8450020390506", "title": "ปุ๋ยสูตร 46-0-0 ตราช้างชูดอกบัว 50 กก.", "name": "ปุ๋ยสูตร 46-0-0 ตราช้างชูดอกบัว 50 กก.", "variant": "", "cat": "ปุ๋ยช้างชูดอกบัว", "price": 1065, "kg": 50, "unit": "กระสอบ", "desc": "น้ำหนักสุทธิ 50 กก. ต่อกระสอบ · ภาพแสดงตัวอย่างเม็ดปุ๋ย", "img": "lotus-8450020390506"},
 {"id": "8450070040505", "group": "8450070040505", "title": "ปุ๋ยอินทรีย์ ตราช้างชูดอกบัว 50 กก.", "name": "ปุ๋ยอินทรีย์ ตราช้างชูดอกบัว 50 กก.", "variant": "", "cat": "ปุ๋ยช้างชูดอกบัว", "price": 450, "kg": 50, "unit": "กระสอบ", "desc": "น้ำหนักสุทธิ 50 กก. ต่อกระสอบ · ภาพแสดงตัวอย่างเม็ดปุ๋ย", "img": "lotus-8450070040505"}];
+const ropeRates={m:170,roll:150};
+for(const p of PRODUCTS){
+  if(!['SH-28580397440','SH-27430387874','CAT-FIBER-ROPE'].includes(p.group))continue;
+  p.ropeRates=ropeRates;
+  p.desc=p.detail=p.desc.split(' · ')[0]+' · ตัดแบ่ง '+ropeRates.m+' บาท/กก. · ยกม้วน '+ropeRates.roll+' บาท/กก. · ชั่งจริงก่อนยืนยัน';
+}
+const weighedLines=items=>items.filter(p=>p.measure==='m'||p.measure==='roll');
+const needsWeight=items=>weighedLines(items).some(p=>!p.grams);
 const DAY=86400000;
 const POLICY='2026-12-22-draft10', TERMS='2026-12-21-draft9';
 const pilotMode=e=>e.LAMAI_PUBLIC_PILOT==='true';
@@ -575,8 +583,8 @@ async function sendOrderNotice(e,id){
  // Atomic lease prevents concurrent retries. Reuse the same retry key within LINE's 24-hour window.
  const lock=await run(e.DB,"UPDATE orders SET line_notice='sending',line_lease_at=?,line_retry_key=COALESCE(line_retry_key,?),line_attempted_at=CASE WHEN line_attempted_at=0 THEN ? ELSE line_attempted_at END WHERE id=? AND line_notice IN ('pending','failed','unconfigured') AND (line_attempted_at=0 OR line_attempted_at>?)",now,key,now,id,now-23*3600000);
  if(!lock.meta.changes)return false;
- const o=await row(e.DB,'SELECT id,total,is_test,line_retry_key FROM orders WHERE id=?',id);
- const message=(o.is_test?'[ทดลอง] ':'')+'JJAll | มีคำสั่งซื้อใหม่\nเลขที่: '+o.id+'\nยอดสินค้า: '+Number(o.total).toLocaleString('th-TH')+' บาท\nรอตรวจสอบและโทรยืนยันลูกค้า\nจัดการออเดอร์: '+DOMAIN+'/admin';
+ const o=await row(e.DB,'SELECT id,total,is_test,items,line_retry_key FROM orders WHERE id=?',id);
+ const message=(o.is_test?'[ทดลอง] ':'')+'JJAll | มีคำสั่งซื้อใหม่\nเลขที่: '+o.id+(needsWeight(JSON.parse(o.items))?'\nรอชั่งเชือก · ยอดยังไม่สุทธิ':'\nยอดสินค้า: '+Number(o.total).toLocaleString('th-TH')+' บาท')+'\nรอตรวจสอบและโทรยืนยันลูกค้า\nจัดการออเดอร์: '+DOMAIN+'/admin';
  const sent=await lineOrderPush(e,settings.group_id,message,o.line_retry_key);
  await run(e.DB,"UPDATE orders SET line_notice=? WHERE id=? AND line_notice='sending'",sent?'accepted':'failed',id);
  return sent;
@@ -639,11 +647,12 @@ async function pushOrderNotice(e,id){
  const lines=JSON.parse(order.items);
  const qty=lines.reduce((n,line)=>n+line.qty,0);
  const units=new Set(lines.map(line=>line.unit||'หน่วย'));
- const unit=units.size===1?[...units][0]:'หน่วย';
+ const mixedRope=weighedLines(lines).length&&units.size>1;
+ const unit=mixedRope?'รายการ':units.size===1?[...units][0]:'หน่วย';
  // Quantity is the sum of purchased units, including split lines for separate ponds.
  const who=String(order.ship_farm||'ลูกค้า').replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,120);
  const phone=/^0[0-9]{8,9}$/.test(order.ship_phone)?order.ship_phone:'ไม่ระบุ';
- const payload={title:'[JJALL] '+qty.toLocaleString('th-TH')+' '+unit,body:'ชื่อผู้สั่ง: '+who+'\nยอดเงินรวม: ฿'+Number(order.total).toLocaleString('th-TH')+'\nเบอร์โทรศัพท์: '+phone,id};
+ const payload={title:'[JJALL] '+(mixedRope?lines.length:qty).toLocaleString('th-TH')+' '+unit,body:'ชื่อผู้สั่ง: '+who+(needsWeight(lines)?'\nรอชั่งเชือก · ยอดยังไม่สุทธิ':'\nยอดเงินรวม: ฿'+Number(order.total).toLocaleString('th-TH'))+'\nเบอร์โทรศัพท์: '+phone,id};
  await Promise.allSettled(recipients.map(s=>deliverPush(e,s,payload)));
 }
 async function pushApi(r,e,path,i,b){
@@ -787,7 +796,23 @@ async function api(r,e,path,ctx){
     if(pilotMode(e)&&!await rate(e.DB,'pilot-orders:'+await hash(i.member.id),DAY,30))return fail('ถึงจำนวนคำขอทดลองต่อวัน กรุณาลองใหม่วันถัดไป',429);
     if(!Array.isArray(b.items)||b.items.length<1||b.items.length>20)return fail('สินค้าไม่ถูกต้อง');
     const counts=new Map();let total=0,weight=0;const items=[];
-    for(const item of b.items){const p=PRODUCTS.find(x=>x.id===item?.id);if(!p||!Number.isInteger(item.qty)||item.qty<1||item.qty+(counts.get(p.id)||0)>1000)return fail('จำนวนสินค้าไม่ถูกต้อง');if(item.note!==undefined&&(typeof item.note!=='string'||item.note.length>180))return fail('รายละเอียดสินค้าไม่ถูกต้อง');counts.set(p.id,(counts.get(p.id)||0)+item.qty);items.push({id:p.id,name:p.name,qty:item.qty,price:p.price,kg:p.kg,unit:p.unit||'กระสอบ',note:(item.note||'').trim()});total+=p.price*item.qty;weight+=(p.kg??0)*item.qty;}
+    for(const item of b.items){
+      const p=PRODUCTS.find(x=>x.id===item?.id);
+      if(!p)return fail('ไม่พบสินค้า');
+      if(p.ropeRates){
+        if(!['m','roll'].includes(item.measure))return fail('กรุณาเลือกสั่งเชือกเป็นเมตรหรือยกม้วน');
+      }else if(item.measure!==undefined)return fail('หน่วยสินค้าไม่ถูกต้อง');
+      if(!Number.isInteger(item.qty)||item.qty<1||item.qty+(counts.get(p.id)||0)>1000)return fail('จำนวนสินค้าไม่ถูกต้อง');
+      if(item.note!==undefined&&(typeof item.note!=='string'||item.note.length>180))return fail('รายละเอียดสินค้าไม่ถูกต้อง');
+      counts.set(p.id,(counts.get(p.id)||0)+item.qty);
+      const line={id:p.id,name:p.name,qty:item.qty,price:p.price,kg:p.kg,unit:p.unit||'กระสอบ',note:(item.note||'').trim()};
+      if(p.ropeRates){
+        Object.assign(line,{measure:item.measure,unit:item.measure==='m'?'เมตร':'ม้วน',price:p.ropeRates[item.measure],kg:null});
+      }else{
+        total+=p.price*item.qty;weight+=(p.kg??0)*item.qty;
+      }
+      items.push(line);
+    }
     const delivery='รอร้านจัดรอบรถ';if(b.delivery!==undefined&&b.delivery!==delivery)return fail('เว็บไซต์รับเฉพาะคำสั่งซื้อจัดส่งตามรอบรถ');
     const farm=txt(b.ship_farm,120),phone=txt(b.ship_phone,20).replace(/[ -]/g,''),area=txt(b.ship_area,120),address=txt(b.ship_address,500);
     if(!farm||!/^0[0-9]{8,9}$/.test(phone))return fail('กรุณากรอกชื่อผู้รับและเบอร์โทรให้ถูกต้อง');
@@ -804,11 +829,33 @@ async function api(r,e,path,ctx){
   }
   if(path==='/api/order-update'){
     if(!staffAllowed(i))return fail('ไม่มีสิทธิ์',403);
-    const id=txt(b.id,80),o=await row(e.DB,'SELECT id,status FROM orders WHERE id=? AND is_test=?',id,mode(e));if(!o)return fail('ไม่พบออเดอร์',404);
+    const id=txt(b.id,80),o=await row(e.DB,'SELECT id,status,items FROM orders WHERE id=? AND is_test=?',id,mode(e));if(!o)return fail('ไม่พบออเดอร์',404);
+    const items=JSON.parse(o.items),rope=weighedLines(items);
+    // Require the same per-line snapshot the staff member reviewed, including repeated SKUs.
+    const current=rope.map(p=>p.grams??null);
+    const stale=()=>fail('รายการเปลี่ยนแล้ว กรุณารีเฟรชออเดอร์',409);
+    if(b.action==='weigh'){
+      if(o.status!=='pending'||!rope.length)return fail('ไม่สามารถชั่งรายการนี้ได้');
+      if(JSON.stringify(b.previous)!==JSON.stringify(current))return stale();
+      if(!Array.isArray(b.grams)||b.grams.length!==rope.length||
+         !b.grams.every(g=>Number.isSafeInteger(g)&&g>0&&g<=1000000))return fail('กรอกน้ำหนักจริงทุกรายการ 0.001–1,000 กก.');
+      rope.forEach((p,n)=>{
+        p.grams=b.grams[n];
+        p.amount=Math.round(p.price*p.grams/10)/100;
+      });
+      const total=items.reduce((sum,p)=>sum+Math.round((p.amount??p.price*p.qty)*100),0)/100;
+      const weight=items.reduce((sum,p)=>sum+(p.grams??Math.round((p.kg??0)*p.qty*1000)),0)/1000;
+      const saved=await run(e.DB,"UPDATE orders SET items=?,total=?,weight=?,changed_by=? WHERE id=? AND status='pending' AND is_test=? AND items=?",JSON.stringify(items),total,weight,i.email,id,mode(e),o.items);
+      return saved.meta.changes?json({total,weight}):stale();
+    }
+    if(b.status==='confirmed'&&rope.length){
+      if(needsWeight(items))return fail('ต้องชั่งเชือกให้ครบก่อนยืนยัน');
+      if(JSON.stringify(b.previous)!==JSON.stringify(current))return stale();
+    }
     const status=b.status;
     if(o.status===status&&['confirmed','cancelled'].includes(status))return json({ok:true});
     const valid={pending:['confirmed','cancelled'],confirmed:['delivered','cancelled'],assigned:['delivered','cancelled'],delivered:[],cancelled:[]};if(!valid[o.status]?.includes(status))return fail('เปลี่ยนสถานะไม่ได้');
-    const updated=await run(e.DB,'UPDATE orders SET status=?,changed_by=? WHERE id=? AND status=? AND is_test=?',status,i.email,id,o.status,mode(e));
+    const updated=await run(e.DB,'UPDATE orders SET status=?,changed_by=? WHERE id=? AND status=? AND is_test=? AND items=?',status,i.email,id,o.status,mode(e),o.items);
     const latest=await row(e.DB,'SELECT status FROM orders WHERE id=? AND is_test=?',id,mode(e));
     if(!updated.meta.changes&&latest?.status!==status)return fail('สถานะเปลี่ยนแล้ว กรุณาเปิดรายการใหม่',409);
     return json({ok:true});

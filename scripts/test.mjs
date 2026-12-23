@@ -331,15 +331,43 @@ assert.deepEqual(inventorySnapshot(),initialInventory);
 console.log('PASS: religious catalog color and pack variants, canonical prices, unknown weights, stock-free confirmation');
 
 
-// Server prices override stale cart values and weight is calculated per kg for rope.
+// Both ordering units use the server's price per kilogram, regardless of client input.
+const ropes=catalogue.filter(p=>p.ropeRates);
+assert.equal(ropes.length,16);
+for(const p of ropes)assert.deepEqual(p.ropeRates,{m:170,roll:150});
+for(const item of [
+ {id:'SH-28580397440',qty:1},{id:'CAT-FIBER-ROPE-14',measure:'kg',qty:2},
+ {id:'8450010110251',measure:'roll',qty:1}
+])await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[item]},400);
 const catalogOrder=await (await check('/api/orders',importedSession,{...guestOrderBody,items:[
-  {id:'SH-28580397440',qty:2,price:788},{id:'CAT-FIBER-ROPE-14',qty:3,price:1},
-  {id:'CAT-BIRD-NET-100',qty:1,price:1},{id:'SH-26180501373',qty:1,price:450}
-],request_key:'33333333-aaaa-bbbb-cccc-999999999998'},201)).json();
-assert.equal(catalogOrder.total,26550);
+ {id:'SH-28580397440',measure:'roll',qty:2,price:788},{id:'CAT-FIBER-ROPE-14',measure:'m',qty:3,price:1},
+ {id:'CAT-BIRD-NET-100',qty:1,price:1},{id:'SH-26180501373',qty:1,price:450}
+],request_key:crypto.randomUUID()},201)).json();
+assert.equal(catalogOrder.total,25800);
 const storedCatalogOrder=(await (await request('/api/orders',owner)).json()).orders.find(o=>o.id===catalogOrder.id);
-assert.deepEqual(storedCatalogOrder.items.map(p=>[p.unit,p.price]),[['กก.',150],['กก.',150],['ผืน',25500],['อัน',300]]);
-assert.equal(storedCatalogOrder.weight,5);
+assert.deepEqual(storedCatalogOrder.items.map(p=>[p.unit,p.price]),[['ม้วน',150],['เมตร',170],['ผืน',25500],['อัน',300]]);
+assert.equal(storedCatalogOrder.weight,0);
+const ropeSale=await (await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[
+ {id:'SH-27430387874',measure:'m',qty:20,grams:500,amount:1,price:1},
+ {id:'CAT-FIBER-ROPE-26',measure:'roll',qty:1,price:1}
+]},201)).json();
+assert.equal(ropeSale.total,0);
+const confirmRope={id:ropeSale.id,status:'confirmed'};
+const weigh={id:ropeSale.id,action:'weigh',grams:[800,5001],previous:[null,null]};
+await check('/api/order-update',importedSession,weigh,403);
+await check('/api/order-update',owner,confirmRope,400);
+for(const grams of [[800],[800,0],[800,-1],[800,1.2],[800,1000001]])await check('/api/order-update',owner,{...weigh,grams},400);
+const weighed=await (await check('/api/order-update',owner,weigh,200)).json();
+assert.deepEqual(weighed,{total:886.15,weight:5.801});
+await check('/api/order-update',owner,weigh,409);
+await check('/api/order-update',owner,{...weigh,previous:weigh.grams,grams:[800,5000]},200);
+await check('/api/order-update',owner,{...confirmRope,previous:weigh.grams},409);
+await check('/api/order-update',owner,{...confirmRope,previous:[800,5000]},200);
+await check('/api/order-update',owner,{...weigh,previous:[800,5000]},400);
+const ropeHistory=(await (await request('/api/orders',importedSession)).json()).orders.find(o=>o.id===ropeSale.id);
+assert.equal(ropeHistory.total,886);
+assert.deepEqual(ropeHistory.items.slice(0,2).map(p=>[p.qty,p.unit,p.grams,p.amount]),[[20,'เมตร',800,136],[1,'ม้วน',5000,750]]);
+console.log('PASS: yellow and fiber rope rates, staff weighing, corrected totals and stale confirmation protection');
 
 // Zero and missing stock must not block a confirmation; separate pond lines remain intact.
 await check('/api/order-update',owner,{id:splitOrder.id,status:'confirmed'},200);

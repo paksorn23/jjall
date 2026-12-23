@@ -30,11 +30,11 @@ assert.ok(shopLogo);
 assert.equal((await (await request('/admin')).text()).match(wordmark)?.[0],shopLogo);
 assert.match(await (await request('/style.css')).text(),/\.jjall-logo\s*\{[^}]*color: #fff/);
 const catalogue=(await (await request('/api/products')).json()).products;
-assert.equal(catalogue.length,304);
-assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,170);
-assert.equal(new Set(catalogue.map(p=>p.id)).size,304);
+assert.equal(catalogue.length,508);
+assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,177);
+assert.equal(new Set(catalogue.map(p=>p.id)).size,508);
 assert(catalogue.every(p=>p.price>0&&p.img));
-assert.equal(catalogue.filter(p=>p.kg===null).length,252);
+assert.equal(catalogue.filter(p=>p.kg===null).length,456);
 for(const [id,price,kg] of [
   ['8450010040251',200,25],
   ['8450010050250',690,25],
@@ -95,6 +95,19 @@ for(const [id,price] of [
 ]){
   const p=catalogue.find(item=>item.id===id);
   assert.deepEqual([p.price,p.unit],[price,'อัน'],id);
+}
+const belts=catalogue.filter(p=>p.cat==='สายพาน');
+assert.equal(belts.length,204);
+assert.ok(belts.every(p=>p.unit==='เส้น'&&p.kg===null));
+for(const [prefix,count] of Object.entries({BMSB:85,BBCF:8,BTBC:6,BMSA:2,BBCH:1,BBCA:25,BBCB:77})){
+ const sizes=belts.filter(p=>p.group==='BELT-'+prefix);
+ assert.equal(sizes.length,count);
+ assert.equal(new Set(sizes.map(p=>p.variant)).size,count);
+ assert.ok(sizes.every(p=>p.title.includes(prefix.startsWith('BBCB')||prefix==='BBCA'?'ดอกจิก':'Mitsuboshi')));
+}
+for(const [id,variant,price] of [['BBCFM035','FM-30',81],['BBCFM375','FM-37.5',102],['BMSB030','B-30',81],['BBCB030','B-30',60],['BBCA051','A-51',76.5]]){
+ const p=belts.find(item=>item.id===id);
+ assert.deepEqual([p.variant,p.price],[variant,price]);
 }
 const dec2026Prices={"SH-27520182517":120,"SH-28620186989-1":145,"SH-28620186989-2":145,"SH-29570187206-1":100,"SH-29570187206-2":120,"SH-25239272292":135,"SH-26620186911-1":110,"SH-26620186911-2":130,"SH-27820191550":160,"SH-29670182755-1":160,"SH-29670182755-2":160,"SH-27620178082":115,"SH-27474936764":140,"SH-26420182692":150,"SH-27420178670-1":140,"SH-27420178670-2":150,"SH-29220178583-1":170,"SH-29323960202":100,"SH-29573955619":100,"SH-24089280219":18,"SH-29620182888":80,"SH-29909741559-2":300,"SH-29909741559-1":340,"SH-27270190888-2":310,"SH-27270190888-1":350,"SH-27470182136-2":320,"SH-27470182136-1":360,"SH-24189277129-2":350,"SH-24189277129-1":390,"SH-27820186141-2":400,"SH-27820186141-1":440,"CAT-ZIGA-1IN-8P7":450,"CAT-ZIGA-1IN-10P75":540,"CAT-ZIGA-1IN-11P8":570,"CAT-ZIGA-1IN-12P5":600,"CAT-ZIGA-1IN-14P3":680,"CAT-3A-HUB-6":75,"CAT-3A-HUB-8":85,"CAT-3A-BUSH-BLACK":15,"CAT-3A-BUSH-WHITE":18,"CAT-3A-BA-INSERT":30,"CAT-3A-BA-LOCK4":10};
 for(const [id,price] of Object.entries(dec2026Prices))assert.equal(catalogue.find(p=>p.id===id)?.price,price,id);
@@ -343,7 +356,7 @@ assert.deepEqual(importedSaved.items.map(p=>[p.unit,p.price,p.qty,p.kg]),[['ถ�
 assert.equal(importedSaved.weight,25);
 await check('/api/order-update',owner,{id:importedOrder.id,status:'confirmed'},200);
 assert.deepEqual(inventorySnapshot(),initialInventory);
-console.log('PASS: 170 catalog cards, 304 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
+console.log('PASS: 177 catalog cards, 508 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
 const religiousSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const religiousOrder=await (await check('/api/orders',religiousSession,{...guestOrderBody,ship_phone:'0800000098',items:[{id:lantern.find(p=>p.price===50).id,qty:2,price:1},{id:lantern.find(p=>p.price===150).id,qty:3,price:1}],request_key:'44444444-aaaa-bbbb-cccc-999999999999'},201)).json();
 assert.equal(religiousOrder.total,550);
@@ -370,6 +383,10 @@ assert.equal(catalogOrder.total,25800);
 const storedCatalogOrder=(await (await request('/api/orders',owner)).json()).orders.find(o=>o.id===catalogOrder.id);
 assert.deepEqual(storedCatalogOrder.items.map(p=>[p.unit,p.price]),[['ม้วน',150],['เมตร',170],['ผืน',25500],['อัน',300]]);
 assert.equal(storedCatalogOrder.weight,0);
+const beltOrder=await (await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[
+ {id:'BBCA051',qty:3,price:1},{id:'BMSB030',qty:1,price:1}
+]},201)).json();
+assert.equal(beltOrder.total,310.5);
 const ropeSale=await (await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[
  {id:'SH-27430387874',measure:'m',qty:20,grams:500,amount:1,price:1},
  {id:'CAT-FIBER-ROPE-26',measure:'roll',qty:1,price:1}

@@ -24,11 +24,40 @@ const outsider={'oai-authenticated-user-id':'other-id','oai-authenticated-user-e
 const request=(path,headers={},body)=>worker.fetch(new Request('https://jjall.co'+path,{headers:{...headers,...(body===undefined?{}:{origin:'https://jjall.co','content-type':'application/json'})},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})}),env);
 const check=async(path,headers,body,status)=>{const r=await request(path,headers,body);assert.equal(r.status,status,path+' '+await r.clone().text());return r};
 const catalogue=(await (await request('/api/products')).json()).products;
-assert.equal(catalogue.length,287);
-assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,153);
-assert.equal(new Set(catalogue.map(p=>p.id)).size,287);
+assert.equal(catalogue.length,304);
+assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,170);
+assert.equal(new Set(catalogue.map(p=>p.id)).size,304);
 assert(catalogue.every(p=>p.price>0&&p.img));
 assert.equal(catalogue.filter(p=>p.kg===null).length,252);
+for(const [id,price,kg] of [
+  ['8450010040251',200,25],
+  ['8450010050250',690,25],
+  ['8450010110251',170,25],
+  ['8450010160256',240,25],
+  ['8450010100252',720,25],
+  ['8450010030252',3500,25],
+  ['8450010060259',240,10],
+  ['8450010090256',220,25],
+  ['8450010070258',1200,25]
+]){
+  const p=catalogue.find(item=>item.id===id);
+  assert.deepEqual([p.price,p.kg,p.unit,p.img],[price,kg,'กระสอบ','farm-'+id],id);
+}
+for(const [id,price,kg,unit] of [
+  ['8450010250100',260,10,'กระสอบ'],
+  ['8450010310255',230,25,'กระสอบ'],
+  ['8450010440204',140,20,'กระสอบ'],
+  ['8450010460103',500,10,'ถุง'],
+  ['8450010450104',650,10,'ถุง'],
+  ['8450010390103',330,10,'กระสอบ'],
+  ['8450010380258',280,25,'กระสอบ'],
+  ['8450010340252',140,25,'กระสอบ'],
+  ['8450010220257',90,25,'กระสอบ'],
+  ['8450010470256',330,25,'กระสอบ']
+]){
+  const p=catalogue.find(item=>item.id===id);
+  assert.deepEqual([p.price,p.kg,p.unit,p.img],[price,kg,unit,'pond-'+id],id);
+}
 const lotus=catalogue.filter(p=>p.cat==='ปุ๋ยช้างชูดอกบัว');
 assert.deepEqual(lotus.map(p=>[p.id,p.price]),[
   ['8450020190502',945],
@@ -291,7 +320,7 @@ assert.deepEqual(importedSaved.items.map(p=>[p.unit,p.price,p.qty,p.kg]),[['ถ�
 assert.equal(importedSaved.weight,25);
 await check('/api/order-update',owner,{id:importedOrder.id,status:'confirmed'},200);
 assert.deepEqual(inventorySnapshot(),initialInventory);
-console.log('PASS: 153 catalog cards, 287 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
+console.log('PASS: 170 catalog cards, 304 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
 const religiousSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const religiousOrder=await (await check('/api/orders',religiousSession,{...guestOrderBody,ship_phone:'0800000098',items:[{id:lantern.find(p=>p.price===50).id,qty:2,price:1},{id:lantern.find(p=>p.price===150).id,qty:3,price:1}],request_key:'44444444-aaaa-bbbb-cccc-999999999999'},201)).json();
 assert.equal(religiousOrder.total,550);

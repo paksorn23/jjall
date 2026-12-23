@@ -23,6 +23,12 @@ const driver={'oai-authenticated-user-id':'driver-id','oai-authenticated-user-em
 const outsider={'oai-authenticated-user-id':'other-id','oai-authenticated-user-email':'other@example.test'};
 const request=(path,headers={},body)=>worker.fetch(new Request('https://jjall.co'+path,{headers:{...headers,...(body===undefined?{}:{origin:'https://jjall.co','content-type':'application/json'})},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})}),env);
 const check=async(path,headers,body,status)=>{const r=await request(path,headers,body);assert.equal(r.status,status,path+' '+await r.clone().text());return r};
+// The storefront and staff sign-in share the same accessible vector wordmark.
+const wordmark=/<svg class="jjall-logo"[^>]*aria-label="JJALL"[^>]*>.*?<\/svg>/;
+const shopLogo=(await (await request('/app.js')).text()).match(wordmark)?.[0];
+assert.ok(shopLogo);
+assert.equal((await (await request('/admin')).text()).match(wordmark)?.[0],shopLogo);
+assert.match(await (await request('/style.css')).text(),/\.jjall-logo\s*\{[^}]*color: #fff/);
 const catalogue=(await (await request('/api/products')).json()).products;
 assert.equal(catalogue.length,304);
 assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,170);
@@ -73,6 +79,23 @@ assert.deepEqual(lotus.map(p=>[p.id,p.price]),[
   ['8450070040505',450]
 ]);
 for(const p of lotus) assert.deepEqual([p.kg,p.unit,p.img],[50,'กระสอบ','lotus-'+p.id]);
+// Pulley prices matched by diameter and bore in the store's price list.
+for(const [id,price] of [
+  ['SH-50003440836',390],
+  ['SH-55603439608',460],
+  ['SH-43827411742',185],
+  ['SH-54653424674',160],
+  ['SH-43877416869',230],
+  ['SH-54053434705',370],
+  ['SH-56553440315',300],
+  ['SH-45553460539',260],
+  ['SH-51753441125',680],
+  ['SH-56853445280',335],
+  ['SH-49303466003',500]
+]){
+  const p=catalogue.find(item=>item.id===id);
+  assert.deepEqual([p.price,p.unit],[price,'อัน'],id);
+}
 const dec2026Prices={"SH-27520182517":120,"SH-28620186989-1":145,"SH-28620186989-2":145,"SH-29570187206-1":100,"SH-29570187206-2":120,"SH-25239272292":135,"SH-26620186911-1":110,"SH-26620186911-2":130,"SH-27820191550":160,"SH-29670182755-1":160,"SH-29670182755-2":160,"SH-27620178082":115,"SH-27474936764":140,"SH-26420182692":150,"SH-27420178670-1":140,"SH-27420178670-2":150,"SH-29220178583-1":170,"SH-29323960202":100,"SH-29573955619":100,"SH-24089280219":18,"SH-29620182888":80,"SH-29909741559-2":300,"SH-29909741559-1":340,"SH-27270190888-2":310,"SH-27270190888-1":350,"SH-27470182136-2":320,"SH-27470182136-1":360,"SH-24189277129-2":350,"SH-24189277129-1":390,"SH-27820186141-2":400,"SH-27820186141-1":440,"CAT-ZIGA-1IN-8P7":450,"CAT-ZIGA-1IN-10P75":540,"CAT-ZIGA-1IN-11P8":570,"CAT-ZIGA-1IN-12P5":600,"CAT-ZIGA-1IN-14P3":680,"CAT-3A-HUB-6":75,"CAT-3A-HUB-8":85,"CAT-3A-BUSH-BLACK":15,"CAT-3A-BUSH-WHITE":18,"CAT-3A-BA-INSERT":30,"CAT-3A-BA-LOCK4":10};
 for(const [id,price] of Object.entries(dec2026Prices))assert.equal(catalogue.find(p=>p.id===id)?.price,price,id);
 // JAJA, December 2026. The two 80 cm stainless frames have different wire sizes.

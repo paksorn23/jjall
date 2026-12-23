@@ -140,8 +140,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .brand-photo::after {
   background: linear-gradient(90deg, rgba(94,35,10,.88) 0%, rgba(132,50,10,.72) 44%, rgba(204,83,17,.20) 100%);
 }
+.jjall-logo {
+  display: block;
+  width: min(164px, 60vw);
+  height: auto;
+  color: #fff;
+  filter: drop-shadow(0 1px 3px #3b190b40);
+}
 .brand-photo .brand-title { position: relative; text-shadow: 0 1px 5px #3b190b80; }
-.brand-photo strong { font-size: 25px; letter-spacing: -.6px; }
 .brand.brand-photo span { color: #fff4e8; font-size: 10px; letter-spacing: 1.4px; }
 .side .brand-photo { margin: -22px -16px 0; flex-shrink: 0; }
 .loginbox .brand-photo { border-radius: 10px; align-items: center; color: #fff; }
@@ -149,7 +155,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width: 800px) {
   .side .brand-photo { margin: -11px -15px 0; min-height: 86px; padding: 12px 15px; align-items: center; }
   .brand-photo::before { background-position: 75% 43%; }
-  .brand-photo strong { font-size: 24px; }
 }
 
 
@@ -169,7 +174,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .site-masthead.brand-photo::after {
   background: linear-gradient(90deg, rgba(95,28,6,.92), rgba(139,48,12,.55) 38%, rgba(255,87,34,.15) 85%);
 }
-.site-masthead strong { font-size: 30px; }
 .site-masthead.brand-photo span { font-size: 12px; letter-spacing: 1.8px; }
 .side { min-width: 0; }
 button, .btn, .chip.active, .cart-dock-button {
@@ -192,7 +196,6 @@ button.selected { background: var(--action); color: var(--action-ink); }
 @media(max-width: 800px) {
   .site-masthead.brand-photo { min-height: 88px; padding: 12px 15px; }
   .site-masthead.brand-photo::before { background-position: 70% 44%; }
-  .site-masthead strong { font-size: 26px; }
   .side { padding: 7px 15px; }
 }
 

@@ -61,35 +61,64 @@ function render(){
   $('app').innerHTML='<div class="layout"><div class="masthead-group"><header class="brand brand-photo site-masthead"><div class="brand-title"><svg class="jjall-logo" viewBox="16 27 593 142" role="img" aria-label="JJALL" fill="currentColor"><path d="M32 27H111V119C111 152 93 169 60 169Q32 169 16 148L34 127Q45 142 59 142Q79 142 79 120V53H32Z"/><path transform="translate(107 0)" d="M32 27H111V119C111 152 93 169 60 169Q32 169 16 148L34 127Q45 142 59 142Q79 142 79 120V53H32Z"/><path fill-rule="evenodd" d="M227 166L287 27H318L379 166H345L333 136H271L259 166ZM281 112H323L302 60Z"/><path d="M392 27H424V140H491V166H392Z"/><path transform="translate(117 0)" d="M392 27H424V140H491V166H392Z"/></svg><span>ALL AQUA SUPPLIES</span></div></header><aside class="side"><div class="navsection"><div class="navlabel">JJAll</div>'+nav().map(([v,icon,name])=>btn('<span class="ico">'+icon+'</span>'+name+(v==='cart'&&count()?' ('+count()+')':''),'nav',v,'nav '+(view===v?'active':''))).join('')+'</div><div class="sidefoot">ระโนด · สงขลา<br>All Aqua Supplies<br><br>ระบบเตรียมใช้งานจริง</div></aside></div><main class="main"><header class="topbar"><div class="context">ระโนด, สงขลา / '+esc(view==='profile'?'เข้าสู่ระบบ':nav().find(x=>x[0]===view)?.[2]||'')+'</div><div class="actions"><span class="pill '+(liveMode?'':'orange')+'">'+(liveMode?'ระบบใช้งานจริง':'โหมดทดลอง · ไม่จัดส่งจริง')+'</span><span class="pill">'+esc(roleNames[me.role])+'</span>'+(me.role==='guest'?'':me.role==='customer'?(me.member.loginMethod==='guest'?(view==='myorders'?btn('ปิดประวัติบนเครื่องนี้','logout','','secondary small'):''):btn('ออกจากระบบ','logout','','secondary small')):(me.loginMethod==='google'?btn('ออกจากระบบ','admin-logout','','secondary small'):'<a class="btn secondary small" href="/signout-with-chatgpt?return_to=%2F" target="_top">ออกจากระบบเจ้าของร้าน</a>'))+(me.role==='guest'||me.role==='customer'?btn('ตะกร้า '+count(),'nav','cart','secondary small'):'')+'</div></header><div class="content">'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+({shop,cart:cartPage,profile,myorders:ordersPage,orders:ordersPage,members,staff,readiness:readinessPage,loginPreview:loginPage}[view]||shop)()+'<div class="foot">JJ ALL · 119/3 หมู่ 1 ต.ระวะ อ.ระโนด จ.สงขลา 90140 · โทร <a href="tel:0872953214">087-295-3214</a> · ราคาสินค้าตามรายการที่ร้านกำหนด <a href="/terms.html" target="_blank" rel="noopener">เงื่อนไขการสั่งซื้อ</a> · <a href="/privacy.html" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></div></div>'+dock+'</main></div>';
   const chips=$('categoryChips');if(chips){chips.scrollLeft=previousCategoryScroll;ensureCategoryVisible();}
 }
+function searchRank(p,query){
+ const id=p.id.toLowerCase(),name=p.name.toLowerCase(),variant=(p.variant||'').toLowerCase();
+ if(id===query||name===query)return 0;
+ if(p.cat==='สายพาน'){
+  const term=query.replace(/[- ]/g,'');
+  if(/^(?:fm|hm|a|b)\d+(?:\.\d+)?$/.test(term))return variant.replace('-','')===term?0:Infinity;
+  if(term&&[id,name,variant].some(t=>t.replace(/[- ]/g,'').includes(term)))return 1;
+ }
+ if(name.startsWith(query)||id.startsWith(query)||variant===query)return 1;
+ if([name,id,variant,productTitle(p).toLowerCase()].some(t=>t.includes(query)))return 2;
+ return [p.desc,p.detail].some(t=>t?.toLowerCase().includes(query))?3:Infinity;
+}
 function productCards(){
  const query=search.trim().toLowerCase(),groups=new Map();
+ let direct=false;
  for(const p of products){
-  if(p.cat==='สายพาน'&&query){
-   const term=query.replace(/[- ]/g,'');
-   const searchText=[p.id,p.name,p.cat,p.variant].join(' ').toLowerCase().replace(/[- ]/g,'');
-   const sizeQuery=/^(?:fm|hm|a|b)\d+(?:\.\d+)?$/.test(term);
-   if(sizeQuery?p.variant.toLowerCase().replace('-','')!==term:!searchText.includes(term))continue;
-  }
-  const k=productKey(p);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}
- return [...groups.values()].filter(ps=>ps.some(p=>(cat==='ทั้งหมด'||p.cat===cat)&&(p.cat==='สายพาน'||[p.id,p.name,p.cat,p.desc,p.detail].join(' ').toLowerCase().includes(query)))).map(ps=>{
+  if(!query&&cat!=='ทั้งหมด'&&p.cat!==cat)continue;
+  const rank=query?searchRank(p,query):0;
+  if(rank===Infinity)continue;
+  if(rank<3)direct=true;
+  const key=productKey(p);
+  if(!groups.has(key))groups.set(key,{rank,items:[]});
+  const group=groups.get(key);
+  group.rank=Math.min(rank,group.rank);
+  group.items.push({p,rank});
+ }
+ return [...groups.values()].filter(g=>!direct||g.rank<3).sort((a,b)=>a.rank-b.rank).map(g=>{
+  const ps=g.items.filter(x=>!direct||x.rank<3).sort((a,b)=>a.rank-b.rank).map(x=>x.p);
   const p=ps[0],multi=ps.length>1;
   const label=p.cat==='สายพาน'&&!multi?p.name:productTitle(p);
   return '<article class="product"><div class="photo '+(p.group?'imported-photo':'')+'">'+productImage(p,true,'loading="lazy" decoding="async"')+'</div><div class="body"><div class="tiny muted">'+esc(p.cat)+'</div><h3>'+esc(label)+'</h3><p class="smalltext muted">'+(p.cat==='สายพาน'&&query?esc(multi?'เลือกเบอร์ที่ต้องการ · ภาพประกอบ':p.id+' · ภาพประกอบ'):esc(p.desc))+'</p>'+(multi?'<p class="smalltext muted">'+ps.length+' ตัวเลือก</p>':'')+'<div class="footer"><div><span class="money">'+(p.ropeRates?money(p.ropeRates.roll)+'–'+money(p.ropeRates.m):priceRange(ps))+'</span> <span class="tiny muted">/ '+esc(productUnit(p))+'</span></div>'+btn(multi?'เลือกตัวเลือก':'+ ตะกร้า','add',p.id,'small')+'</div></div></article>'
  }).join('')||empty('ไม่พบสินค้า')
 }
-function shop(){return '<div id="catalog" class="filters catalog-filters"><input id="search" aria-label="ค้นหาสินค้า" placeholder="ค้นหาสินค้า หรือรหัส..." value="'+esc(search)+'"></div><nav class="catalog-categories" id="categoryBar" aria-label="หมวดหมู่สินค้า"><div id="categoryChips" class="chips">'+['ทั้งหมด',...new Set(products.map(x=>x.cat))].map(c=>'<button type="button" class="chip '+(cat===c?'active':'')+'" data-action="category" data-value="'+esc(c)+'" aria-pressed="'+(cat===c)+'">'+esc(c)+'</button>').join('')+'</div></nav><div id="products" class="grid product-grid">'+productCards()+'</div>'}
+const activeCategory=()=>search.trim()?'ทั้งหมด':cat;
+function shop(){return '<div id="catalog" class="filters catalog-filters"><input id="search" aria-label="ค้นหาสินค้า" placeholder="ค้นหาทุกหมวดด้วยชื่อสินค้า หรือรหัส..." value="'+esc(search)+'"></div><nav class="catalog-categories" id="categoryBar" aria-label="หมวดหมู่สินค้า"><div id="categoryChips" class="chips">'+['ทั้งหมด',...new Set(products.map(x=>x.cat))].map(c=>'<button type="button" class="chip '+(activeCategory()===c?'active':'')+'" data-action="category" data-value="'+esc(c)+'" aria-pressed="'+(activeCategory()===c)+'">'+esc(c)+'</button>').join('')+'</div></nav><div id="products" class="grid product-grid">'+productCards()+'</div>'}
 function ensureCategoryVisible(){
  const chips=$('categoryChips'),active=chips?.querySelector('.active');if(!active)return;
  const outer=chips.getBoundingClientRect(),inner=active.getBoundingClientRect();
  if(inner.left<outer.left)chips.scrollLeft+=inner.left-outer.left-4;
  else if(inner.right>outer.right)chips.scrollLeft+=inner.right-outer.right+4;
 }
+function refreshCatalog(){
+ const grid=$('products'),chips=$('categoryChips');
+ if(!grid||!chips)return;
+ const selected=activeCategory();
+ for(const chip of chips.querySelectorAll('[data-action="category"]')){
+  const active=chip.dataset.value===selected;
+  chip.classList.toggle('active',active);
+  chip.setAttribute('aria-pressed',String(active));
+ }
+ grid.innerHTML=productCards();ensureCategoryVisible();
+}
 function selectCategory(value){
  if(view!=='shop'||!['ทั้งหมด',...new Set(products.map(p=>p.cat))].includes(value))return;
- cat=value;const grid=$('products'),bar=$('categoryBar'),chips=$('categoryChips');
- if(!grid||!bar||!chips)return;
- for(const chip of chips.querySelectorAll('[data-action="category"]')){const active=chip.dataset.value===cat;chip.classList.toggle('active',active);chip.setAttribute('aria-pressed',String(active));}
- grid.innerHTML=productCards();ensureCategoryVisible();
+ cat=value;search='';$('search').value='';
+ refreshCatalog();
+ const grid=$('products'),bar=$('categoryBar');
+ if(!grid||!bar)return;
  // Account for the sticky category bar so the first row isn't hidden beneath it.
  const top=Math.max(0,window.scrollY+grid.getBoundingClientRect().top-bar.offsetHeight-8);
  window.scrollTo({top,behavior:'auto'});
@@ -190,7 +219,7 @@ function readinessPage(){return head('ความพร้อมเปิดร
 async function loadView(v){if(!canView(v))return;view=v;records=[];render();try{if(v==='orders'||v==='myorders'){if(me.role!=='guest')records=(await api('orders')).orders}else if(v==='members')records=(await api('members')).members;else if(v==='staff')records=(await api('staff')).staff;else if(v==='readiness')readiness=await api('readiness');render()}catch(e){toast(e.message)}}
 async function refreshMe(){const r=await api('me');me=r.identity;lineReady=r.lineReady;otpReady=r.otpReady;liveMode=r.liveMode;pilotMode=r.pilotMode;policyVersion=r.policyVersion;termsVersion=r.termsVersion;const oldMode=localStorage.getItem('lamai-cart-mode');const newMode=liveMode?'live':'test';if(oldMode!==newMode){cart=[];orderKey='';checkoutDraft=newDraft();cartSave();localStorage.setItem('lamai-cart-mode',newMode)}}
 document.addEventListener('change',e=>{if(['cartVariant','ropeMeasure'].includes(e.target.id)){refreshCartVariant();if(e.target.id==='ropeMeasure'){$('cartQty').value='';$('cartQty').focus()}}});
-document.addEventListener('input',e=>{if(e.target.id==='cartQty')updateCartSubtotal();if(['ship_farm','ship_phone'].includes(e.target.id)){checkoutDraft[e.target.id]=e.target.value;orderKey=''}if(e.target.id==='search'){search=e.target.value;$('products').innerHTML=productCards()}});
+document.addEventListener('input',e=>{if(e.target.id==='cartQty')updateCartSubtotal();if(['ship_farm','ship_phone'].includes(e.target.id)){checkoutDraft[e.target.id]=e.target.value;orderKey=''}if(e.target.id==='search'){search=e.target.value;refreshCatalog()}});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-action]');if(!t||busy)return;const a=t.dataset.action,v=t.dataset.value;if(a==='nav'){await loadView(v);window.scrollTo(0,0);return}if(a==='scroll'){$('catalog')?.scrollIntoView({behavior:'smooth'});return}if(a==='otp-reset'){otpSent=false;otpPhone='';render();return}if(a==='category'){selectCategory(v);return}if(a==='add'){openCartDialog(v);return}if(a==='cart-edit'){const i=Number(v);if(cart[i])openCartDialog(cart[i].id,i);return}if(a==='cart-remove'){cart.splice(Number(v),1);orderKey='';cartSave();render();return}if(a==='cart-close'){$('cartDialog').close();return}if(a==='cart-step'){const q=$('cartQty');q.value=Math.min(Number(q.max),Math.max(1,(Number(q.value)||1)+Number(v)));updateCartSubtotal();return}
   busy=true;t.disabled=true;try{if(a==='weigh'){showWeights(records[v])}else if(a==='save-weight'){
  const o=reviewedOrder;

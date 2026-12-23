@@ -1,3 +1,4 @@
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
@@ -30,6 +31,24 @@ assert.ok(shopLogo);
 assert.equal((await (await request('/admin')).text()).match(wordmark)?.[0],shopLogo);
 assert.match(await (await request('/style.css')).text(),/\.jjall-logo\s*\{[^}]*color: #fff/);
 const catalogue=(await (await request('/api/products')).json()).products;
+// Exercise the storefront rendering with the actual catalog, without starting network calls.
+const storefront=readFileSync('frontend/app.js','utf8').split("document.addEventListener('change'")[0];
+const searchUI=runInNewContext(storefront+`
+ products=data;
+ (term,category)=>{search=term;cat=category;return {html:productCards(),active:activeCategory()}}
+`,{data:catalogue,window:{addEventListener(){}},location:{pathname:'/'}});
+const joints=searchUI(' ข้อต่อ ','สายพาน');
+assert.equal(joints.active,'ทั้งหมด');
+assert.equal(joints.html.split('<article').length-1,2);
+assert.match(joints.html,/SH-27070187358/);
+assert.match(joints.html,/CAT-PIPE-JOINT-25/);
+assert.equal(joints.html,searchUI('ข้อต่อ','ทั้งหมด').html);
+assert.equal(searchUI('  ','สายพาน').active,'สายพาน');
+assert.doesNotMatch(searchUI('','สายพาน').html,/ข้อต่อเหล็ก/);
+assert.match(searchUI('bbcfm035','อะไหล่และข้อต่อ').html,/FM-30/);
+assert.doesNotMatch(searchUI('FM37','ทั้งหมด').html,/FM-37\.5/);
+assert.match(searchUI('UN 3378','สายพาน').html,/8450010050250/);
+console.log('PASS: global product search, category reset, exact belt sizes and detail fallback');
 assert.equal(catalogue.length,505);
 assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,175);
 assert.equal(new Set(catalogue.map(p=>p.id)).size,505);

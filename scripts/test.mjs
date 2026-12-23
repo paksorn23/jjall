@@ -30,11 +30,11 @@ assert.ok(shopLogo);
 assert.equal((await (await request('/admin')).text()).match(wordmark)?.[0],shopLogo);
 assert.match(await (await request('/style.css')).text(),/\.jjall-logo\s*\{[^}]*color: #fff/);
 const catalogue=(await (await request('/api/products')).json()).products;
-assert.equal(catalogue.length,508);
-assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,177);
-assert.equal(new Set(catalogue.map(p=>p.id)).size,508);
+assert.equal(catalogue.length,505);
+assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,175);
+assert.equal(new Set(catalogue.map(p=>p.id)).size,505);
 assert(catalogue.every(p=>p.price>0&&p.img));
-assert.equal(catalogue.filter(p=>p.kg===null).length,456);
+assert.equal(catalogue.filter(p=>p.kg===null).length,453);
 for(const [id,price,kg] of [
   ['8450010040251',200,25],
   ['8450010050250',690,25],
@@ -97,9 +97,9 @@ for(const [id,price] of [
   assert.deepEqual([p.price,p.unit],[price,'อัน'],id);
 }
 const belts=catalogue.filter(p=>p.cat==='สายพาน');
-assert.equal(belts.length,204);
+assert.equal(belts.length,201);
 assert.ok(belts.every(p=>p.unit==='เส้น'&&p.kg===null));
-for(const [prefix,count] of Object.entries({BMSB:85,BBCF:8,BTBC:6,BMSA:2,BBCH:1,BBCA:25,BBCB:77})){
+for(const [prefix,count] of Object.entries({BMSB:85,BBCF:8,BTBC:6,BBCA:25,BBCB:77})){
  const sizes=belts.filter(p=>p.group==='BELT-'+prefix);
  assert.equal(sizes.length,count);
  assert.equal(new Set(sizes.map(p=>p.variant)).size,count);
@@ -356,7 +356,7 @@ assert.deepEqual(importedSaved.items.map(p=>[p.unit,p.price,p.qty,p.kg]),[['ถ�
 assert.equal(importedSaved.weight,25);
 await check('/api/order-update',owner,{id:importedOrder.id,status:'confirmed'},200);
 assert.deepEqual(inventorySnapshot(),initialInventory);
-console.log('PASS: 177 catalog cards, 508 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
+console.log('PASS: 175 catalog cards, 505 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
 const religiousSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const religiousOrder=await (await check('/api/orders',religiousSession,{...guestOrderBody,ship_phone:'0800000098',items:[{id:lantern.find(p=>p.price===50).id,qty:2,price:1},{id:lantern.find(p=>p.price===150).id,qty:3,price:1}],request_key:'44444444-aaaa-bbbb-cccc-999999999999'},201)).json();
 assert.equal(religiousOrder.total,550);
@@ -383,6 +383,11 @@ assert.equal(catalogOrder.total,25800);
 const storedCatalogOrder=(await (await request('/api/orders',owner)).json()).orders.find(o=>o.id===catalogOrder.id);
 assert.deepEqual(storedCatalogOrder.items.map(p=>[p.unit,p.price]),[['ม้วน',150],['เมตร',170],['ผืน',25500],['อัน',300]]);
 assert.equal(storedCatalogOrder.weight,0);
+// Discontinued belt variants must also be rejected from stale carts.
+for(const id of ['BMSA044','BMSA088','BBCHM035']){
+ assert(!catalogue.some(p=>p.id===id));
+ await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[{id,qty:1}]},400);
+}
 const beltOrder=await (await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[
  {id:'BBCA051',qty:3,price:1},{id:'BMSB030',qty:1,price:1}
 ]},201)).json();

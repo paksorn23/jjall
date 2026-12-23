@@ -383,6 +383,13 @@ for(const p of PRODUCTS){
   p.ropeRates=ropeRates;
   p.desc=p.detail=p.desc.split(' · ')[0]+' · ตัดแบ่ง '+ropeRates.m+' บาท/กก. · ยกม้วน '+ropeRates.roll+' บาท/กก. · ชั่งจริงก่อนยืนยัน';
 }
+const webDiscountPct=5;
+// Snapshot the rate on order lines. Older orders without a rate retain their original terms.
+function payable(items){
+ const gross=items.reduce((sum,p)=>sum+Math.round((p.amount??(p.measure?0:p.price*p.qty))*100),0);
+ const discount=Math.round(gross*(items[0]?.discountPct??0)/100);
+ return (gross-discount)/100;
+}
 const weighedLines=items=>items.filter(p=>p.measure==='m'||p.measure==='roll');
 const needsWeight=items=>weighedLines(items).some(p=>!p.grams);
 const DAY=86400000;
@@ -775,7 +782,7 @@ async function api(r,e,path,ctx){
   if(path==='/api/line-network-check'&&method==='GET'){if(i.role!=='owner')return fail('เฉพาะเจ้าของร้าน',403);return lineNetworkProbe(e)}
   if(path==='/api/me'&&method==='GET')return json({identity:publicIdentity(i),otpReady:otpReady(e),lineReady:lineReady(e),liveMode:liveMode(e),pilotMode:pilotMode(e),policyVersion:POLICY,termsVersion:TERMS,googleReady:googleReady(e),legacyLogin:e.GOOGLE_ONLY!=='true'});
   if(path==='/api/readiness'&&method==='GET'){if(i.role!=='owner')return fail('ไม่มีสิทธิ์',403);const counts=await Promise.all([row(e.DB,'SELECT COUNT(*) AS n FROM members WHERE is_test=1'),row(e.DB,'SELECT COUNT(*) AS n FROM orders WHERE is_test=1'),row(e.DB,'SELECT COUNT(*) AS n FROM members WHERE is_test=0'),row(e.DB,'SELECT COUNT(*) AS n FROM orders WHERE is_test=0')]);return json({liveMode:liveMode(e),lineReady:lineReady(e),testMembers:counts[0].n,testOrders:counts[1].n,liveMembers:counts[2].n,liveOrders:counts[3].n});}
-  if(path==='/api/products'&&method==='GET')return json({products:PRODUCTS});
+  if(path==='/api/products'&&method==='GET')return json({products:PRODUCTS,webDiscountPct});
   if(path==='/api/orders'&&method==='GET'){
     let q=[];
     if(i.role==='customer')q=await rows(e.DB,'SELECT id,items,total,weight,delivery,payment_method,status,created_at,ship_farm AS farm,ship_phone AS phone,ship_area AS area,ship_address AS address FROM orders WHERE member_id=? AND is_test=? ORDER BY created_at DESC LIMIT 300',i.member.id,mode(e));
@@ -869,7 +876,7 @@ async function api(r,e,path,ctx){
 
     if(pilotMode(e)&&!await rate(e.DB,'pilot-orders:'+await hash(i.member.id),DAY,30))return fail('ถึงจำนวนคำขอทดลองต่อวัน กรุณาลองใหม่วันถัดไป',429);
     if(!Array.isArray(b.items)||b.items.length<1||b.items.length>20)return fail('สินค้าไม่ถูกต้อง');
-    const counts=new Map();let total=0,weight=0;const items=[];
+    const counts=new Map();let weight=0;const items=[];
     for(const item of b.items){
       const p=PRODUCTS.find(x=>x.id===item?.id);
       if(!p)return fail('ไม่พบสินค้า');
@@ -879,14 +886,15 @@ async function api(r,e,path,ctx){
       if(!Number.isInteger(item.qty)||item.qty<1||item.qty+(counts.get(p.id)||0)>1000)return fail('จำนวนสินค้าไม่ถูกต้อง');
       if(item.note!==undefined&&(typeof item.note!=='string'||item.note.length>180))return fail('รายละเอียดสินค้าไม่ถูกต้อง');
       counts.set(p.id,(counts.get(p.id)||0)+item.qty);
-      const line={id:p.id,name:p.name,qty:item.qty,price:p.price,kg:p.kg,unit:p.unit||'กระสอบ',note:(item.note||'').trim()};
+      const line={discountPct:webDiscountPct,id:p.id,name:p.name,qty:item.qty,price:p.price,kg:p.kg,unit:p.unit||'กระสอบ',note:(item.note||'').trim()};
       if(p.ropeRates){
         Object.assign(line,{measure:item.measure,unit:item.measure==='m'?'เมตร':'ม้วน',price:p.ropeRates[item.measure],kg:null});
       }else{
-        total+=p.price*item.qty;weight+=(p.kg??0)*item.qty;
+        weight+=(p.kg??0)*item.qty;
       }
       items.push(line);
     }
+    const total=payable(items);
     const delivery='รอร้านจัดรอบรถ';if(b.delivery!==undefined&&b.delivery!==delivery)return fail('เว็บไซต์รับเฉพาะคำสั่งซื้อจัดส่งตามรอบรถ');
     const farm=txt(b.ship_farm,120),phone=txt(b.ship_phone,20).replace(/[ -]/g,''),area=txt(b.ship_area,120),address=txt(b.ship_address,500);
     if(!farm||!/^0[0-9]{8,9}$/.test(phone))return fail('กรุณากรอกชื่อผู้รับและเบอร์โทรให้ถูกต้อง');
@@ -917,7 +925,7 @@ async function api(r,e,path,ctx){
         p.grams=b.grams[n];
         p.amount=Math.round(p.price*p.grams/10)/100;
       });
-      const total=items.reduce((sum,p)=>sum+Math.round((p.amount??p.price*p.qty)*100),0)/100;
+      const total=payable(items);
       const weight=items.reduce((sum,p)=>sum+(p.grams??Math.round((p.kg??0)*p.qty*1000)),0)/1000;
       const saved=await run(e.DB,"UPDATE orders SET items=?,total=?,weight=?,changed_by=? WHERE id=? AND status='pending' AND is_test=? AND items=?",JSON.stringify(items),total,weight,i.email,id,mode(e),o.items);
       return saved.meta.changes?json({total,weight}):stale();

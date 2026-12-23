@@ -33,6 +33,11 @@ assert.match(await (await request('/style.css')).text(),/\.jjall-logo\s*\{[^}]*c
 const catalogue=(await (await request('/api/products')).json()).products;
 // Exercise the storefront rendering with the actual catalog, without starting network calls.
 const storefront=readFileSync('frontend/app.js','utf8').split("document.addEventListener('change'")[0];
+const renderDiscount=runInNewContext(storefront+';priceSummary',{window:{addEventListener(){}},location:{pathname:'/'}});
+assert.match(renderDiscount(1000,5),/ก่อนลด ฿1,000.*ส่วนลด 5% −฿50.*ยอดสุทธิ ฿950/);
+assert.match(renderDiscount(310.5,5),/฿294.97/);
+assert.match(renderDiscount(0,5,true),/รอชั่งเชือก/);
+assert.equal(renderDiscount(1000,0),'฿1,000');
 const searchUI=runInNewContext(storefront+`
  products=data;
  (term,category)=>{search=term;cat=category;return {html:productCards(),active:activeCategory()}}
@@ -49,6 +54,7 @@ assert.match(searchUI('bbcfm035','อะไหล่และข้อต่อ'
 assert.doesNotMatch(searchUI('FM37','ทั้งหมด').html,/FM-37\.5/);
 assert.match(searchUI('UN 3378','สายพาน').html,/8450010050250/);
 console.log('PASS: global product search, category reset, exact belt sizes and detail fallback');
+assert.equal((await (await request('/api/products')).json()).webDiscountPct,5);
 assert.equal(catalogue.length,505);
 assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,175);
 assert.equal(new Set(catalogue.map(p=>p.id)).size,505);
@@ -230,7 +236,7 @@ const m=(await (await request('/api/members',staff)).json()).members[0];assert.e
 await check('/api/member-review',customer,{id:m.id,status:'approved'},403);
 assert.equal(m.status,'pending');
 const firstContact={ship_farm:'ฟาร์มทดสอบ',ship_phone:phone,ship_area:'ระโนด สงขลา',ship_address:'ตัวอย่าง',privacy_version:'2026-12-22-draft10'};
-const o=await (await check('/api/orders',customer,{...firstContact,items:[{id:'8450010110251',qty:2,price:1}],delivery:'รอร้านจัดรอบรถ',payment_method:'ชำระปลายทาง',total:1,terms_version:'2026-12-21-draft9',request_key:'12345678-1234-1234-1234-123456789012'},201)).json();assert.equal(o.total,340);assert.deepEqual(inventorySnapshot(),initialInventory);
+const o=await (await check('/api/orders',customer,{...firstContact,items:[{id:'8450010110251',qty:2,price:1,discountPct:100}],delivery:'รอร้านจัดรอบรถ',payment_method:'ชำระปลายทาง',total:1,terms_version:'2026-12-21-draft9',request_key:'12345678-1234-1234-1234-123456789012'},201)).json();assert.equal(o.total,323);assert.deepEqual(inventorySnapshot(),initialInventory);
 assert.equal((await (await request('/api/orders',customer)).json()).orders[0].status,'pending');
 await check('/api/order-update',staff,{id:o.id,status:'assigned',vehicle:'รถกระบะ 01'},400);
 await check('/api/member-review',staff,{id:m.id,status:'approved',customer_code:'TEST-1'},200);
@@ -358,7 +364,7 @@ await check('/api/guest-session',owner,{},403);
 const splitSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const splitBody={...guestOrderBody,ship_phone:'0800000012',items:[{id:'8450010110251',qty:10,note:'บ่อ 1',price:1},{id:'8450010110251',qty:5,note:'บ่อ 2'},{id:'8450010180858',qty:2}],request_key:'11111111-aaaa-bbbb-cccc-999999999999'};
 const splitOrder=await (await check('/api/orders',splitSession,splitBody,201)).json();
-assert.equal(splitOrder.total,2680);
+assert.equal(splitOrder.total,2546);
 for(const identity of [splitSession,owner]){
  const o=(await (await request('/api/orders',identity)).json()).orders.find(o=>o.id===splitOrder.id);
  assert.deepEqual(o.items.map(x=>[x.qty,x.note,x.price]),[[10,'บ่อ 1',170],[5,'บ่อ 2',170],[2,'',65]]);
@@ -369,7 +375,7 @@ for(const [n,items] of [[1,[{id:'8450010110251',qty:1,note:'x'.repeat(181)}]],[2
 console.log('PASS: split item lines, notes for each pond, canonical prices, weight, isolation, and aggregate validation');
 const importedSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const importedOrder=await (await check('/api/orders',importedSession,{...guestOrderBody,ship_phone:'0800000099',items:[{id:cable[0].id,qty:2,price:1},{id:cable[3].id,qty:3,price:1,note:'บ่อ 2'},{id:'8450010110251',qty:1}],request_key:'33333333-aaaa-bbbb-cccc-999999999999'},201)).json();
-assert.equal(importedOrder.total,650);
+assert.equal(importedOrder.total,617.5);
 const importedSaved=(await (await request('/api/orders',owner)).json()).orders.find(o=>o.id===importedOrder.id);
 assert.deepEqual(importedSaved.items.map(p=>[p.unit,p.price,p.qty,p.kg]),[['ถุง',60,2,null],['ถุง',120,3,null],['กระสอบ',170,1,25]]);
 assert.equal(importedSaved.weight,25);
@@ -378,7 +384,7 @@ assert.deepEqual(inventorySnapshot(),initialInventory);
 console.log('PASS: 175 catalog cards, 505 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
 const religiousSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const religiousOrder=await (await check('/api/orders',religiousSession,{...guestOrderBody,ship_phone:'0800000098',items:[{id:lantern.find(p=>p.price===50).id,qty:2,price:1},{id:lantern.find(p=>p.price===150).id,qty:3,price:1}],request_key:'44444444-aaaa-bbbb-cccc-999999999999'},201)).json();
-assert.equal(religiousOrder.total,550);
+assert.equal(religiousOrder.total,522.5);
 const religiousSaved=(await (await request('/api/orders',owner)).json()).orders.find(o=>o.id===religiousOrder.id);
 assert.deepEqual(religiousSaved.items.map(p=>[p.unit,p.price,p.qty,p.kg]),[['ชุด',50,2,null],['ชุด',150,3,null]]);
 await check('/api/order-update',owner,{id:religiousOrder.id,status:'confirmed'},200);
@@ -398,7 +404,7 @@ const catalogOrder=await (await check('/api/orders',importedSession,{...guestOrd
  {id:'SH-28580397440',measure:'roll',qty:2,price:788},{id:'CAT-FIBER-ROPE-14',measure:'m',qty:3,price:1},
  {id:'CAT-BIRD-NET-100',qty:1,price:1},{id:'SH-26180501373',qty:1,price:450}
 ],request_key:crypto.randomUUID()},201)).json();
-assert.equal(catalogOrder.total,25800);
+assert.equal(catalogOrder.total,24510);
 const storedCatalogOrder=(await (await request('/api/orders',owner)).json()).orders.find(o=>o.id===catalogOrder.id);
 assert.deepEqual(storedCatalogOrder.items.map(p=>[p.unit,p.price]),[['ม้วน',150],['เมตร',170],['ผืน',25500],['อัน',300]]);
 assert.equal(storedCatalogOrder.weight,0);
@@ -410,7 +416,7 @@ for(const id of ['BMSA044','BMSA088','BBCHM035']){
 const beltOrder=await (await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[
  {id:'BBCA051',qty:3,price:1},{id:'BMSB030',qty:1,price:1}
 ]},201)).json();
-assert.equal(beltOrder.total,310.5);
+assert.equal(beltOrder.total,294.97);
 const ropeSale=await (await check('/api/orders',importedSession,{...guestOrderBody,request_key:crypto.randomUUID(),items:[
  {id:'SH-27430387874',measure:'m',qty:20,grams:500,amount:1,price:1},
  {id:'CAT-FIBER-ROPE-26',measure:'roll',qty:1,price:1}
@@ -422,14 +428,20 @@ await check('/api/order-update',importedSession,weigh,403);
 await check('/api/order-update',owner,confirmRope,400);
 for(const grams of [[800],[800,0],[800,-1],[800,1.2],[800,1000001]])await check('/api/order-update',owner,{...weigh,grams},400);
 const weighed=await (await check('/api/order-update',owner,weigh,200)).json();
-assert.deepEqual(weighed,{total:886.15,weight:5.801});
+assert.deepEqual(weighed,{total:841.84,weight:5.801});
 await check('/api/order-update',owner,weigh,409);
 await check('/api/order-update',owner,{...weigh,previous:weigh.grams,grams:[800,5000]},200);
 await check('/api/order-update',owner,{...confirmRope,previous:weigh.grams},409);
 await check('/api/order-update',owner,{...confirmRope,previous:[800,5000]},200);
 await check('/api/order-update',owner,{...weigh,previous:[800,5000]},400);
 const ropeHistory=(await (await request('/api/orders',importedSession)).json()).orders.find(o=>o.id===ropeSale.id);
-assert.equal(ropeHistory.total,886);
+assert.equal(ropeHistory.total,841.7);
+assert.ok(ropeHistory.items.every(p=>p.discountPct===5));
+// A pre-promotion order must not acquire a discount when staff reweigh it.
+const legacyItems=storedCatalogOrder.items.map(({discountPct,...item})=>item);
+db.prepare('UPDATE orders SET items=?,total=? WHERE id=?').run(JSON.stringify(legacyItems),25800,catalogOrder.id);
+const legacyWeigh=await (await check('/api/order-update',owner,{...weigh,id:catalogOrder.id,grams:[1000,1000]},200)).json();
+assert.equal(legacyWeigh.total,26120);
 assert.deepEqual(ropeHistory.items.slice(0,2).map(p=>[p.qty,p.unit,p.grams,p.amount]),[[20,'เมตร',800,136],[1,'ม้วน',5000,750]]);
 console.log('PASS: yellow and fiber rope rates, staff weighing, corrected totals and stale confirmation protection');
 
@@ -611,7 +623,7 @@ await check('/api/push-test',pushOwner,{endpoint},200);
 assert.equal(received.at(-1).title,'[JJALL] 25 ชิ้น');assert.equal(received.at(-1).body,'ชื่อผู้สั่ง: ฟาร์มตัวอย่าง (ทดสอบ)\nยอดเงินรวม: ฿8,450\nเบอร์โทรศัพท์: 08X-XXX-XXXX');
 const pushOrder={...newOrderBody,items:[{id:'8450010110251',qty:10,note:'บ่อ 1'},{id:'8450010110251',qty:15,note:'บ่อ 2'}],request_key:crypto.randomUUID()};
 const pushCreated=await (await check('/api/orders',notificationSession,pushOrder,201)).json();
-assert.equal(received.at(-1).id,pushCreated.id);assert.equal(received.at(-1).title,'[JJALL] 25 กระสอบ');assert.equal(received.at(-1).body,'ชื่อผู้สั่ง: '+pushOrder.ship_farm+'\nยอดเงินรวม: ฿4,250\nเบอร์โทรศัพท์: '+pushOrder.ship_phone);assert(!JSON.stringify(received.at(-1)).includes('บ่อ 1'));
+assert.equal(received.at(-1).id,pushCreated.id);assert.equal(received.at(-1).title,'[JJALL] 25 กระสอบ');assert.equal(received.at(-1).body,'ชื่อผู้สั่ง: '+pushOrder.ship_farm+'\nยอดเงินรวม: ฿4,037.5\nเบอร์โทรศัพท์: '+pushOrder.ship_phone);assert(!JSON.stringify(received.at(-1)).includes('บ่อ 1'));
 const before=received.length;await check('/api/orders',notificationSession,pushOrder,200);assert.equal(received.length,before);
 await check('/api/admin-logout',pushOwner,{},200);
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM web_push_subscriptions').get().n,0);

@@ -51,7 +51,7 @@ const searchUI=runInNewContext(storefront+`
 `,{data:catalogue,window:{addEventListener(){}},location:{pathname:'/'}});
 const joints=searchUI(' ข้อต่อ ','สายพาน');
 assert.equal(joints.active,'ทั้งหมด');
-assert.equal(joints.html.split('<article').length-1,2);
+assert.equal(joints.html.split('<article').slice(1).filter(card=>!/PIPE-[st][0-9]/.test(card)).length,2);
 assert.match(joints.html,/SH-27070187358/);
 assert.match(joints.html,/CAT-PIPE-JOINT-25/);
 assert.equal(joints.html,searchUI('ข้อต่อ','ทั้งหมด').html);
@@ -62,11 +62,33 @@ assert.doesNotMatch(searchUI('FM37','ทั้งหมด').html,/FM-37\.5/);
 assert.match(searchUI('UN 3378','สายพาน').html,/8450010050250/);
 console.log('PASS: global product search, category reset, exact belt sizes and detail fallback');
 assert.equal((await (await request('/api/products')).json()).webDiscountPct,5);
-assert.equal(catalogue.length,505);
-assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,175);
-assert.equal(new Set(catalogue.map(p=>p.id)).size,505);
+const pipeProducts=catalogue.filter(p=>p.group?.startsWith('PIPE-'));
+const pipeGroups=JSON.parse(readFileSync('worker/pipes.json','utf8'));
+for(const [brand,cards,variants] of [['SCG',399,3115],['ท่อน้ำไทย',226,2932]]){
+ assert.equal(searchUI('',brand).html.split('<article').length-1,cards);
+ assert.equal(pipeProducts.filter(p=>p.cat===brand).length,variants);
+}
+assert.equal(pipeProducts.length,pipeGroups.reduce((n,g)=>n+g[5].length,0));
+assert.equal(catalogue.length,505+pipeProducts.length);
+assert(pipeProducts.every(p=>Number.isFinite(p.price)&&p.price>0&&p.variant&&p.unit&&p.kg===null));
+assert.equal(new Set(pipeProducts.map(p=>p.name)).size,pipeProducts.length);
+const pipeOption=(key,variant)=>pipeProducts.find(p=>p.group==='PIPE-'+key&&p.variant===variant);
+const plainPipe=pipeOption('s4-0','18 มม. (1/2 นิ้ว) ชั้น 7');
+const socketPipe=pipeOption('t3-1','18 มม. (1/2 นิ้ว) ชั้น 7');
+assert.equal(pipeOption('s7-1','250 × 200 มม.').price,24710);
+assert.equal(pipeOption('t32-0','50 มม. ชั้น PN 5').unit,'เมตร');
+assert.equal(pipeOption('t33-0','16 มม. ชั้น PN 20').price,13);
+assert.equal(pipeOption('t3-0','225 มม. (9 นิ้ว) ชั้น 7'),undefined);
+assert.equal(plainPipe.price,44.5);
+assert.equal(socketPipe.price,45.5);
+assert.equal(pipeOption('t4-0','18 มม.').price,3.48);
+assert.equal(pipeOption('s4-0','18 มม. (1/2 นิ้ว) ชั้น 5'),undefined);
+assert.match(searchUI('SCG ท่อ PVC น้ำดื่ม','ทั้งหมด').html,/PIPE-s4-0/);
+assert.match(searchUI('ท่อน้ำไทย','ทั้งหมด').html,/PIPE-t3-1/);
+assert.equal(new Set(catalogue.map(p=>p.group||p.id)).size,175+pipeGroups.length);
+assert.equal(new Set(catalogue.map(p=>p.id)).size,catalogue.length);
 assert(catalogue.every(p=>p.price>0&&p.img));
-assert.equal(catalogue.filter(p=>p.kg===null).length,453);
+assert.equal(catalogue.filter(p=>p.kg===null).length,453+pipeProducts.length);
 for(const [id,price,kg] of [
   ['8450010040251',200,25],
   ['8450010050250',690,25],
@@ -388,7 +410,11 @@ assert.deepEqual(importedSaved.items.map(p=>[p.unit,p.price,p.qty,p.kg]),[['ถ�
 assert.equal(importedSaved.weight,25);
 await check('/api/order-update',owner,{id:importedOrder.id,status:'confirmed'},200);
 assert.deepEqual(inventorySnapshot(),initialInventory);
-console.log('PASS: 175 catalog cards, 505 orderable SKUs, images, canonical variant prices and units, unknown weights and stock-free confirmation');
+const pipeOrder=await (await check('/api/orders',importedSession,{...guestOrderBody,
+ items:[{id:plainPipe.id,qty:1,price:1},{id:socketPipe.id,qty:1,discountPct:100}],
+ request_key:'33333333-aaaa-bbbb-cccc-999999999981'},201)).json();
+assert.equal(pipeOrder.total,85.5);
+console.log('PASS: both pipe brands, canonical prices and 5% cart discount, images, canonical variant prices and units, unknown weights and stock-free confirmation');
 const religiousSession={cookie:(await check('/api/guest-session',{}, {},200)).headers.getSetCookie()[0].split(';')[0]};
 const religiousOrder=await (await check('/api/orders',religiousSession,{...guestOrderBody,ship_phone:'0800000098',items:[{id:lantern.find(p=>p.price===50).id,qty:2,price:1},{id:lantern.find(p=>p.price===150).id,qty:3,price:1}],request_key:'44444444-aaaa-bbbb-cccc-999999999999'},201)).json();
 assert.equal(religiousOrder.total,522.5);

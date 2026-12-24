@@ -383,6 +383,18 @@ for(const p of PRODUCTS){
   p.ropeRates=ropeRates;
   p.desc=p.detail=p.desc.split(' · ')[0]+' · ตัดแบ่ง '+ropeRates.m+' บาท/กก. · ยกม้วน '+ropeRates.roll+' บาท/กก. · ชั่งจริงก่อนยืนยัน';
 }
+// Catalog keys identify the source PDF (s = SCG, t = Thai Pipe), page and table.
+for(const [key,brand,model,unit,note,options] of PIPE_CATALOG){
+ const group='PIPE-'+key, title=brand+' '+model;
+ const cat=brand;
+ const source='ใบราคา '+(brand==='SCG'?'1 ส.ค. 2569':'1 ม.ค. 2567')+' · PDF หน้า '+key.slice(1,key.indexOf('-'));
+ for(const [variant,price,code] of options){
+  const name=title+' '+variant;
+  PRODUCTS.push({id:group+'-'+code,group,title,name,variant,price,unit,cat,kg:null,img:'pipe-'+key,
+   desc:[options.length===1?variant:'',note,source].filter(Boolean).join(' · ')});
+ }
+}
+const productsById=new Map(PRODUCTS.map(p=>[p.id,p]));
 const webDiscountPct=5;
 // Snapshot the rate on order lines. Older orders without a rate retain their original terms.
 function payable(items){
@@ -878,7 +890,7 @@ async function api(r,e,path,ctx){
     if(!Array.isArray(b.items)||b.items.length<1||b.items.length>20)return fail('สินค้าไม่ถูกต้อง');
     const counts=new Map();let weight=0;const items=[];
     for(const item of b.items){
-      const p=PRODUCTS.find(x=>x.id===item?.id);
+      const p=productsById.get(item?.id);
       if(!p)return fail('ไม่พบสินค้า');
       if(p.ropeRates){
         if(!['m','roll'].includes(item.measure))return fail('กรุณาเลือกสั่งเชือกเป็นเมตรหรือยกม้วน');

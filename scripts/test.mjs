@@ -64,7 +64,7 @@ console.log('PASS: global product search, category reset, exact belt sizes and d
 assert.equal((await (await request('/api/products')).json()).webDiscountPct,5);
 const pipeProducts=catalogue.filter(p=>p.group?.startsWith('PIPE-'));
 const pipeGroups=JSON.parse(readFileSync('worker/pipes.json','utf8'));
-for(const [brand,cards,variants] of [['SCG',399,3115],['ท่อน้ำไทย',226,2932]]){
+for(const [brand,cards,variants] of [['SCG',399,3118],['ท่อน้ำไทย',226,2954]]){
  assert.equal(searchUI('',brand).html.split('<article').length-1,cards);
  assert.equal(pipeProducts.filter(p=>p.cat===brand).length,variants);
 }
@@ -73,6 +73,22 @@ assert.equal(catalogue.length,505+pipeProducts.length);
 assert(pipeProducts.every(p=>Number.isFinite(p.price)&&p.price>0&&p.variant&&p.unit&&p.kg===null));
 assert.equal(new Set(pipeProducts.map(p=>p.name)).size,pipeProducts.length);
 const pipeOption=(key,variant)=>pipeProducts.find(p=>p.group==='PIPE-'+key&&p.variant===variant);
+// Page/table references from the supplier PDFs, before the cart discount.
+for(const [key,variant,price] of [
+ ['s8-6','55 มม.',141],['s8-7','55 มม.',141],['s63-5','20 มม.',8.4],
+ ['s34-6','18 × 15-18-20 มม.',15.6],['s52-5','16×2, 20, 25 มม.',99.56],
+ ['s52-7','20×2, 25×2 มม.',128.85],['s53-5','16-20-25 มม.',28.89],
+ ['s74-3','160 มม.',14855.88],['s82-7','110 มม. EPDM',107],
+ ['t15-4','100 × 65 มม.',764],['t15-5','55 × 35 มม.',144],
+ ['t15-5','200 × 125 มม.',2100]
+])assert.equal(pipeOption(key,variant)?.price,price,key+' '+variant);
+for(const [key,size,price] of [['t34-4','80 × 200',760],['t35-1','70 × 200',1670]]){
+ const variants=pipeProducts.filter(p=>p.group==='PIPE-'+key&&p.variant.startsWith(size+' ซม.'));
+ assert.equal(variants.length,5);
+ assert(variants.every(p=>p.price===price));
+}
+assert.equal(pipeOption('t15-4','100 × 55 มม.'),undefined);
+assert.equal(pipeOption('t15-5','55 × 25 มม.'),undefined);
 const plainPipe=pipeOption('s4-0','18 มม. (1/2 นิ้ว) ชั้น 7');
 const socketPipe=pipeOption('t3-1','18 มม. (1/2 นิ้ว) ชั้น 7');
 assert.equal(pipeOption('s7-1','250 × 200 มม.').price,24710);
